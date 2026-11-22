@@ -1,6 +1,6 @@
 ---
-import AssetImage from '../AssetImage.astro';
-import { resolveLocalImage } from '../../lib/images';
+import ContentImage from '../ContentImage.astro';
+import { hasRenderableImage } from '../../lib/images';
 
 interface CardImage {
 	src: string;
@@ -27,7 +27,7 @@ const { id, title, description, cards = [] } = Astro.props;
 
 const items = cards.map((item) => ({
 	...item,
-	localImage: item.image?.src ? resolveLocalImage(item.image.src) : undefined,
+	showImage: hasRenderableImage(item.image?.src),
 }));
 ---
 
@@ -42,11 +42,11 @@ const items = cards.map((item) => ({
 		<div class="cards__list">
 			{items.map((item) => (
 				<article class="card">
-					{item.localImage && (
+					{item.showImage && (
 						<figure class="card__figure">
-							<AssetImage
+							<ContentImage
 								class="card__image"
-								src={item.localImage}
+								src={item.image?.src}
 								alt={item.image?.alt ?? ''}
 								width={item.image?.width ?? 150}
 								height={item.image?.height ?? 150}

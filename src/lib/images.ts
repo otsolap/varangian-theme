@@ -8,8 +8,17 @@ function toAssetKey(src: string): string {
 	return `/src/assets/images/${src.replace(/^\//, '')}`;
 }
 
+/** A photo URL from the CMS or another host. Repo files stay on the local lookup. */
+export function remoteImageSrc(src: string): string | undefined {
+	if (/^https?:\/\//i.test(src)) return src;
+	if (src.startsWith('/_emdash/')) return src;
+	return undefined;
+}
+
 /** Map a JSON `image.src` such as `/images/hero.jpg` to `src/assets/images/hero.jpg`. */
 export function resolveLocalImage(src: string): ImageMetadata | undefined {
+	if (remoteImageSrc(src)) return undefined;
+
 	const key = toAssetKey(src);
 	const match = imageModules[key];
 
@@ -21,4 +30,10 @@ export function resolveLocalImage(src: string): ImageMetadata | undefined {
 	}
 
 	return match.default;
+}
+
+export function hasRenderableImage(src: string | undefined): boolean {
+	if (!src) return false;
+	if (remoteImageSrc(src)) return true;
+	return Boolean(resolveLocalImage(src));
 }

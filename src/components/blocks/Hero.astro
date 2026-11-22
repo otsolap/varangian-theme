@@ -1,6 +1,6 @@
 ---
-import AssetImage from '../AssetImage.astro';
-import { resolveLocalImage } from '../../lib/images';
+import ContentImage from '../ContentImage.astro';
+import { hasRenderableImage } from '../../lib/images';
 
 interface HeroImage {
 	src: string;
@@ -36,24 +36,24 @@ const {
 } = Astro.props;
 
 const visibleButtons = buttons.filter((button) => button.href);
-const localImage = image?.src ? resolveLocalImage(image.src) : undefined;
+const showImage = hasRenderableImage(image?.src);
 ---
 
 <div
 	class:list={[
 		'hero',
 		{
-			'hero--with-image': localImage,
+			'hero--with-image': showImage,
 			'hero--full': mediaWidth,
 			'hero--image-right': alignImage === 'right' && !mediaWidth,
 		},
 	]}
 >
-	{localImage && (
+	{showImage && (
 		<div class:list={['hero__media', { 'hero__media--full': mediaWidth }]}>
-			<AssetImage
+			<ContentImage
 				class="hero__image"
-				src={localImage}
+				src={image?.src}
 				alt={image?.alt ?? ''}
 				width={image?.width ?? (mediaWidth ? 1440 : 720)}
 				height={image?.height ?? 560}

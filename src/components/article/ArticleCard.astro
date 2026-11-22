@@ -1,6 +1,6 @@
 ---
-import AssetImage from '../AssetImage.astro';
-import { resolveLocalImage } from '../../lib/images';
+import ContentImage from '../ContentImage.astro';
+import { hasRenderableImage } from '../../lib/images';
 
 interface CardImage {
 	src: string;
@@ -44,23 +44,23 @@ const {
 	category,
 	hidden = false,
 } = Astro.props;
-const localImage = image?.src ? resolveLocalImage(image.src) : undefined;
+const showImage = hasRenderableImage(image?.src);
 const showCategory = Boolean(category?.href && category?.title);
 const formattedDate = formatDate(date);
 const showFooter = Boolean(showCategory || formattedDate);
 ---
 
 <article class="article-card" data-archive-item hidden={hidden}>
-	{localImage && (
+	{showImage && (
 		<figure class="article-card__figure">
 			<a
 				class="article-card__image-link"
 				href={href}
 				aria-label={`Read more about ${title ?? 'this post'}`}
 			>
-				<AssetImage
+				<ContentImage
 					class="article-card__image"
-					src={localImage}
+					src={image?.src}
 					alt={image?.alt ?? ''}
 					width={image?.width ?? 400}
 					height={image?.height ?? 216}

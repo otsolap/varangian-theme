@@ -1,6 +1,6 @@
 ---
-import AssetImage from '../AssetImage.astro';
-import { resolveLocalImage } from '../../lib/images';
+import ContentImage from '../ContentImage.astro';
+import { remoteImageSrc, resolveLocalImage } from '../../lib/images';
 
 interface BlockImage {
 	src: string;
@@ -17,7 +17,10 @@ interface Props {
 }
 
 const { id, image, caption, openLarge = false } = Astro.props;
-const localImage = image?.src ? resolveLocalImage(image.src) : undefined;
+const remote = image?.src ? remoteImageSrc(image.src) : undefined;
+const localImage =
+	image?.src && !remote ? resolveLocalImage(image.src) : undefined;
+const showImage = Boolean(remote || localImage);
 const displayWidth = image?.width ?? 800;
 const displayHeight =
 	image?.height ??
@@ -26,14 +29,14 @@ const displayHeight =
 		: 600);
 ---
 
-{localImage && (
+{showImage && (
 	<section class="image-block" id={id} data-image-block>
 		<figure class="image-block__figure">
 			{openLarge ? (
 				<button class="image-block__trigger" type="button" data-image-open>
-					<AssetImage
+					<ContentImage
 						class="image-block__image"
-						src={localImage}
+						src={image?.src}
 						alt={image?.alt ?? ''}
 						width={displayWidth}
 						height={displayHeight}
@@ -41,9 +44,9 @@ const displayHeight =
 					/>
 				</button>
 			) : (
-				<AssetImage
+				<ContentImage
 					class="image-block__image"
-					src={localImage}
+					src={image?.src}
 					alt={image?.alt ?? ''}
 					width={displayWidth}
 					height={displayHeight}
@@ -57,12 +60,12 @@ const displayHeight =
 		{openLarge && (
 			<dialog class="image-block__dialog" data-image-dialog>
 				<figure class="image-block__dialog-figure">
-					<AssetImage
+					<ContentImage
 						class="image-block__dialog-image"
-						src={localImage}
+						src={image?.src}
 						alt={image?.alt ?? ''}
-						width={localImage.width}
-						height={localImage.height}
+						width={localImage?.width ?? image?.width}
+						height={localImage?.height ?? image?.height}
 						fit="contain"
 					/>
 					{caption && (

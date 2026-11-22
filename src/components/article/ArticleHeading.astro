@@ -1,6 +1,6 @@
 ---
-import AssetImage from '../AssetImage.astro';
-import { resolveLocalImage } from '../../lib/images';
+import ContentImage from '../ContentImage.astro';
+import { hasRenderableImage } from '../../lib/images';
 
 interface ArticleImage {
 	src: string;
@@ -29,14 +29,14 @@ interface Props {
 }
 
 const { category, title, description, author, image } = Astro.props;
-const authorImage = author?.image?.src
-	? resolveLocalImage(author.image.src)
-	: undefined;
-const coverImage = image?.src ? resolveLocalImage(image.src) : undefined;
-const showAuthor = Boolean(author?.title || author?.subtitle || authorImage);
+const showAuthorImage = hasRenderableImage(author?.image?.src);
+const showCover = hasRenderableImage(image?.src);
+const showAuthor = Boolean(
+	author?.title || author?.subtitle || showAuthorImage,
+);
 const showCategory = Boolean(category?.href && category?.title);
 const show = Boolean(
-	showCategory || title || description || showAuthor || coverImage,
+	showCategory || title || description || showAuthor || showCover,
 );
 ---
 
@@ -54,11 +54,11 @@ const show = Boolean(
 			)}
 			{showAuthor && (
 				<article class="article-heading__author">
-					{authorImage && (
+					{showAuthorImage && (
 						<figure class="article-heading__avatar">
-							<AssetImage
+							<ContentImage
 								class="article-heading__avatar-image"
-								src={authorImage}
+								src={author?.image?.src}
 								alt={author?.image?.alt ?? ''}
 								width={author?.image?.width ?? 80}
 								height={author?.image?.height ?? 80}
@@ -80,11 +80,11 @@ const show = Boolean(
 				</article>
 			)}
 		</div>
-		{coverImage && (
+		{showCover && (
 			<figure class="article-heading__cover">
-				<AssetImage
+				<ContentImage
 					class="article-heading__image"
-					src={coverImage}
+					src={image?.src}
 					alt={image?.alt ?? ''}
 					width={image?.width ?? 668}
 					height={image?.height ?? 500}

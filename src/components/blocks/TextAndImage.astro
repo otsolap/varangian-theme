@@ -1,6 +1,6 @@
 ---
-import AssetImage from '../AssetImage.astro';
-import { resolveLocalImage } from '../../lib/images';
+import ContentImage from '../ContentImage.astro';
+import { hasRenderableImage } from '../../lib/images';
 
 interface BlockImage {
 	src: string;
@@ -25,7 +25,7 @@ const paragraphs = Array.isArray(description)
 		? [description]
 		: [];
 const showText = Boolean(title || paragraphs.length);
-const localImage = image?.src ? resolveLocalImage(image.src) : undefined;
+const showImage = hasRenderableImage(image?.src);
 ---
 
 <section class="text-and-image" id={id}>
@@ -33,16 +33,16 @@ const localImage = image?.src ? resolveLocalImage(image.src) : undefined;
 		class:list={[
 			'text-and-image__layout',
 			{
-				'text-and-image__layout--reverse': alignImage !== 'left' && localImage,
+				'text-and-image__layout--reverse': alignImage !== 'left' && showImage,
 			},
 		]}
 	>
-		{localImage && (
+		{showImage && (
 			<div class="text-and-image__column">
 				<figure class="text-and-image__figure">
-					<AssetImage
+					<ContentImage
 						class="text-and-image__image"
-						src={localImage}
+						src={image?.src}
 						alt={image?.alt ?? ''}
 						width={image?.width ?? 668}
 						height={image?.height ?? 500}

@@ -1,6 +1,6 @@
 ---
-import AssetImage from '../AssetImage.astro';
-import { resolveLocalImage } from '../../lib/images';
+import ContentImage from '../ContentImage.astro';
+import { remoteImageSrc, resolveLocalImage } from '../../lib/images';
 
 interface BlockImage {
 	src: string;
@@ -19,12 +19,23 @@ const { id, title, images = [] } = Astro.props;
 
 const items = images.flatMap((image) => {
 	if (!image.src) return [];
+	const remote = remoteImageSrc(image.src);
+	if (remote) {
+		return [
+			{
+				src: image.src,
+				alt: image.alt ?? '',
+				width: image.width,
+				height: image.height,
+			},
+		];
+	}
 	const localImage = resolveLocalImage(image.src);
 	if (!localImage) return [];
 	return [
 		{
+			src: image.src,
 			alt: image.alt ?? '',
-			localImage,
 			width: image.width ?? localImage.width,
 			height: image.height ?? localImage.height,
 		},
@@ -41,9 +52,9 @@ const show = Boolean(title || items.length);
 			<div class="image-gallery__list">
 				{items.map((item) => (
 					<figure class="image-gallery__item">
-						<AssetImage
+						<ContentImage
 							class="image-gallery__image"
-							src={item.localImage}
+							src={item.src}
 							alt={item.alt}
 							width={item.width}
 							height={item.height}
