@@ -6,7 +6,16 @@ After completing each phase, stop and wait for the user to review, adjust, and c
 
 # Git
 
-NEVER commit directly. Instead, suggest an appropriate commit message to the developer.
+Do not commit. Do not run `git commit`, `git commit --amend`, or `git push`. The developer makes every commit.
+
+Before you suggest a commit message, run these commands in this order:
+
+1. `npm run format`
+2. `npm run lint`
+
+Both commands must exit 0. If one fails, fix the cause and run both again. Do not suggest a commit message until both pass.
+
+The commit message is one line of text. Show that line and the `git commit` command. The developer runs the command.
 
 # Release Process
 
