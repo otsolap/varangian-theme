@@ -24,6 +24,7 @@ const path = Astro.url.pathname;
 const menuLinks = callToAction
 	? links.filter((link) => link.href !== callToAction.href)
 	: links;
+const hasMenu = menuLinks.length > 0 || Boolean(callToAction);
 const ctaCurrent = callToAction
 	? isCurrentPath(path, callToAction.href)
 	: false;
@@ -39,7 +40,7 @@ const ctaCurrent = callToAction
 			)}
 			{slogan && <p class="header__slogan">{slogan}</p>}
 		</div>
-		{(menuLinks.length > 0 || callToAction) && (
+		{hasMenu && (
 			<Offcanvas label="Menu">
 				<button
 					slot="trigger"
@@ -89,7 +90,7 @@ const ctaCurrent = callToAction
 			</Offcanvas>
 		)}
 	</header>
-	{(menuLinks.length > 0 || callToAction) && (
+	{hasMenu && (
 		<nav class="header__nav" aria-label="Primary">
 			<div class="header__nav-inner">
 				<div class="header__menu">

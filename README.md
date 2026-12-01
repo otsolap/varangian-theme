@@ -40,7 +40,7 @@ Pass one `<button type="button">` in the `trigger` slot. Pass the panel content 
 
 `label` names the dialog. `id` is optional.
 
-The header uses this panel below `768px`. The title and a Menu button share the bar. The links and the call to action are inside the panel. From `768px`, the Menu button is hidden and the header nav shows those links.
+The header uses this panel below `768px`. The bar shows the title and a Menu button. The links and the call to action are inside the panel. From `768px`, the Menu button is hidden. The header nav shows the same links.
 
 ## Styles
 
