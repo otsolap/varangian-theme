@@ -163,6 +163,12 @@ const {
 				padding: var(--spacing-single);
 			}
 
+			#post :global(section) {
+				padding-top: var(--spacing-single);
+				padding-bottom: 0;
+				margin-bottom: 0;
+			}
+
 			.blog-post__content > :global(ul),
 			.blog-post__content > :global(ol) {
 				padding-left: var(--spacing-double);
@@ -190,6 +196,15 @@ const {
 
 		/* Desktop styles */
 		@media (width >= 1280px) {
+			#post :global(section) {
+				padding-top: 0;
+				padding-bottom: var(--spacing-single);
+			}
+
+			#post :global(section:last-child) {
+				padding-bottom: 0;
+			}
+
 			.blog-post__content > :global(img),
 			.blog-post__content > :global(p) :global(img) {
 				max-width: 37.5rem;
