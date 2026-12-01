@@ -26,7 +26,7 @@ const displayHeight =
 	image?.height ??
 	(localImage?.width
 		? Math.round((localImage.height / localImage.width) * displayWidth)
-		: 600);
+		: undefined);
 ---
 
 {showImage && (
@@ -64,8 +64,8 @@ const displayHeight =
 						class="image-block__dialog-image"
 						src={image?.src}
 						alt={image?.alt ?? ''}
-						width={localImage?.width ?? image?.width}
-						height={localImage?.height ?? image?.height}
+						width={localImage?.width ?? displayWidth}
+						height={localImage?.height ?? displayHeight}
 						fit="contain"
 					/>
 					{caption && (
