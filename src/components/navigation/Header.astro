@@ -1,4 +1,5 @@
 ---
+import Offcanvas from '../Offcanvas.astro';
 import { isCurrentPath } from '../../lib/path';
 
 interface HeaderLink {
@@ -38,14 +39,54 @@ const ctaCurrent = callToAction
 			)}
 			{slogan && <p class="header__slogan">{slogan}</p>}
 		</div>
-		{callToAction && (
-			<a
-				class="button button--primary header__cta header__cta--bar"
-				href={callToAction.href}
-				aria-current={ctaCurrent ? 'page' : undefined}
-			>
-				{callToAction.title}
-			</a>
+		{(menuLinks.length > 0 || callToAction) && (
+			<Offcanvas label="Menu">
+				<button
+					slot="trigger"
+					class="header__toggle"
+					type="button"
+					aria-label="Menu"
+				>
+					<svg
+						class="header__toggle-icon"
+						viewBox="0 0 24 24"
+						width="1.5rem"
+						height="1.5rem"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2"
+						aria-hidden="true"
+					>
+						<path d="M4 7h16M4 12h16M4 17h16"></path>
+					</svg>
+				</button>
+				<nav class="header__drawer" aria-label="Primary">
+					{menuLinks.map((link) => {
+						const current = isCurrentPath(path, link.href);
+						return (
+							<a
+								class:list={[
+									'header__drawer-link',
+									{ 'header__drawer-link--active': current },
+								]}
+								href={link.href}
+								aria-current={current ? 'page' : undefined}
+							>
+								{link.title}
+							</a>
+						);
+					})}
+					{callToAction && (
+						<a
+							class="button button--primary header__drawer-cta"
+							href={callToAction.href}
+							aria-current={ctaCurrent ? 'page' : undefined}
+						>
+							{callToAction.title}
+						</a>
+					)}
+				</nav>
+			</Offcanvas>
 		)}
 	</header>
 	{(menuLinks.length > 0 || callToAction) && (
@@ -105,6 +146,11 @@ const ctaCurrent = callToAction
 			border-bottom: 0.0625rem solid var(--color-white);
 		}
 
+		.header__brand {
+			min-width: 0;
+			flex: 1 1 auto;
+		}
+
 		.header__cta {
 			flex: 0 0 auto;
 			align-self: center;
@@ -113,15 +159,65 @@ const ctaCurrent = callToAction
 			white-space: nowrap;
 		}
 
+		.header__toggle {
+			display: flex;
+			flex: 0 0 auto;
+			align-items: center;
+			justify-content: center;
+			width: 2.75rem;
+			height: 2.75rem;
+			padding: 0;
+			border: 0;
+			background-color: transparent;
+			color: var(--color-white);
+			cursor: pointer;
+		}
+
+		.header__toggle:hover,
+		.header__toggle:focus-visible {
+			color: var(--color-secondary-semidark);
+		}
+
+		.header__toggle-icon {
+			width: 1.5rem;
+			height: 1.5rem;
+		}
+
+		.header__drawer {
+			display: flex;
+			flex-direction: column;
+			align-items: flex-start;
+			gap: var(--spacing-single);
+		}
+
+		.header__drawer-link {
+			color: var(--color-white);
+			font-size: 1.25rem;
+		}
+
+		.header__drawer-link:hover,
+		.header__drawer-link:focus-visible,
+		.header__drawer-link--active {
+			color: var(--color-secondary-semidark);
+			font-weight: 900;
+		}
+
+		.header__drawer-cta {
+			width: fit-content;
+			margin-top: var(--spacing-single);
+		}
+
 		.header__nav,
 		.header__slogan {
 			display: none;
 		}
 
 		.header__title {
+			min-width: 0;
 			font-size: 1.25rem;
 			margin-bottom: 0;
 			font-weight: 900;
+			overflow-wrap: anywhere;
 			text-shadow: 0.0625rem 0.0625rem 0.125rem var(--color-primary-dark);
 		}
 
@@ -134,11 +230,12 @@ const ctaCurrent = callToAction
 				padding: initial;
 			}
 
-			.header__cta--bar {
+			.header__toggle {
 				display: none;
 			}
 
 			.header__brand {
+				flex: none;
 				display: flex;
 				flex-direction: row;
 				align-items: center;

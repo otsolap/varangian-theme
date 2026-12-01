@@ -32,6 +32,16 @@ Three named slots stand in for those three components.
 
 An empty slot keeps the theme component. A passed slot is the site's component for that region. The site layout is the place that passes the slots. `navigation` stays a required prop. The theme components read it when their slot is empty.
 
+## Offcanvas
+
+`varangian-theme/components/Offcanvas.astro` is a modal panel. It slides in from the right.
+
+Pass one `<button type="button">` in the `trigger` slot. Pass the panel content in the default slot. The component draws a Close button.
+
+`label` names the dialog. `id` is optional.
+
+The header uses this panel below `768px`. The title and a Menu button share the bar. The links and the call to action are inside the panel. From `768px`, the Menu button is hidden and the header nav shows those links.
+
 ## Styles
 
 Theme CSS is in `@layer varangian`. A site rule outside that layer overrides the matching theme rule. An `is:global` style reaches elements inside a theme component. A scoped style stays on the site component that owns it.

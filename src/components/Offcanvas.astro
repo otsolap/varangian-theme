@@ -1,0 +1,286 @@
+---
+interface Props {
+	label: string;
+	id?: string;
+}
+
+const { label, id } = Astro.props;
+const dialogId = id ?? `offcanvas-${crypto.randomUUID()}`;
+---
+
+<slot name="trigger" />
+<dialog
+	id={dialogId}
+	class="offcanvas"
+	closedby="any"
+	aria-label={label}
+	data-offcanvas
+>
+	<form class="offcanvas__toolbar" method="dialog">
+		<button class="offcanvas__close" type="submit" autofocus aria-label="Close">
+			<svg
+				class="offcanvas__close-icon"
+				viewBox="0 0 24 24"
+				width="1.5rem"
+				height="1.5rem"
+				aria-hidden="true"
+			>
+				<path
+					fill="currentColor"
+					d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"
+				></path>
+			</svg>
+		</button>
+	</form>
+	<div class="offcanvas__body">
+		<slot />
+	</div>
+</dialog>
+
+<script>
+	let supportsDisplayTransition: boolean | undefined;
+
+	function canTransitionDisplay() {
+		if (supportsDisplayTransition !== undefined)
+			return supportsDisplayTransition;
+		if (
+			!window.CSS?.supports?.('transition-behavior', 'allow-discrete') ||
+			!document.body
+		) {
+			return false;
+		}
+
+		const probe = document.createElement('div');
+		probe.style.cssText =
+			'transition: display 1s allow-discrete !important; display: block;';
+		document.body.appendChild(probe);
+		void getComputedStyle(probe).display;
+		probe.style.display = 'none';
+		supportsDisplayTransition = getComputedStyle(probe).display === 'block';
+		probe.remove();
+		return supportsDisplayTransition;
+	}
+
+	function supportsTopLayerExit() {
+		return (
+			window.CSS?.supports?.('overlay', 'auto') === true &&
+			canTransitionDisplay()
+		);
+	}
+
+	const closingDialogs = new WeakSet<HTMLDialogElement>();
+
+	async function closePanel(dialog: HTMLDialogElement) {
+		if (!dialog.open || closingDialogs.has(dialog)) return;
+		closingDialogs.add(dialog);
+
+		try {
+			// Firefox and Safari do not animate a dialog out of the top layer.
+			if (!supportsTopLayerExit()) {
+				dialog.setAttribute('data-closing', '');
+				await new Promise((resolve) => {
+					requestAnimationFrame(() => resolve(undefined));
+				});
+				const animations = dialog.getAnimations({ subtree: true });
+				if (animations.length > 0) {
+					await Promise.race([
+						Promise.allSettled(
+							animations.map((animation) => animation.finished),
+						),
+						new Promise((resolve) => {
+							setTimeout(resolve, 2000);
+						}),
+					]);
+				}
+				if (!dialog.hasAttribute('data-closing')) return;
+				dialog.removeAttribute('data-closing');
+			}
+
+			dialog.close();
+		} finally {
+			closingDialogs.delete(dialog);
+		}
+	}
+
+	function outsidePanel(event: PointerEvent, dialog: HTMLDialogElement) {
+		const rect = dialog.getBoundingClientRect();
+		return (
+			event.clientX < rect.left ||
+			event.clientX > rect.right ||
+			event.clientY < rect.top ||
+			event.clientY > rect.bottom
+		);
+	}
+
+	function initOffcanvas() {
+		document.querySelectorAll('[data-offcanvas]').forEach((dialog) => {
+			if (!(dialog instanceof HTMLDialogElement)) return;
+			if (dialog.dataset.offcanvasReady === 'true') return;
+
+			const trigger = dialog.previousElementSibling;
+			if (!(trigger instanceof HTMLButtonElement)) return;
+
+			dialog.dataset.offcanvasReady = 'true';
+			trigger.setAttribute('aria-controls', dialog.id);
+			trigger.setAttribute('aria-expanded', 'false');
+
+			trigger.addEventListener('click', () => {
+				if (dialog.open) return;
+				dialog.showModal();
+				trigger.setAttribute('aria-expanded', 'true');
+			});
+
+			dialog.addEventListener('close', () => {
+				trigger.setAttribute('aria-expanded', 'false');
+				dialog.removeAttribute('data-closing');
+			});
+
+			dialog.addEventListener('cancel', (event) => {
+				if (!event.cancelable) return;
+				event.preventDefault();
+				void closePanel(dialog);
+			});
+
+			const form = dialog.querySelector('form');
+			form?.addEventListener('submit', (event) => {
+				event.preventDefault();
+				void closePanel(dialog);
+			});
+
+			if (!('closedBy' in HTMLDialogElement.prototype)) {
+				let pressedOutside = false;
+				dialog.addEventListener('pointerdown', (event) => {
+					pressedOutside = outsidePanel(event, dialog);
+				});
+				dialog.addEventListener('pointerup', (event) => {
+					if (pressedOutside && outsidePanel(event, dialog)) {
+						void closePanel(dialog);
+					}
+				});
+			}
+		});
+	}
+
+	initOffcanvas();
+</script>
+
+<style>
+	@layer varangian {
+		.offcanvas {
+			position: fixed;
+			top: 0;
+			right: 0;
+			left: auto;
+			width: 90vw;
+			height: 100%;
+			max-width: 500px;
+			max-height: none;
+			margin: 0;
+			padding: 0;
+			border: 0;
+			overflow: hidden;
+			color: var(--color-white);
+			background-color: var(--color-primary-dark);
+			opacity: 0;
+			transition-property: opacity, transform, display, overlay;
+			transition-duration: 0.3s;
+			transition-timing-function: ease-out;
+			transition-behavior: allow-discrete;
+		}
+
+		.offcanvas:modal {
+			overscroll-behavior: contain;
+		}
+
+		.offcanvas[open] {
+			display: flex;
+			flex-direction: column;
+		}
+
+		.offcanvas[open]:where(:not([data-closing])) {
+			opacity: 1;
+
+			@starting-style {
+				opacity: 0;
+			}
+		}
+
+		.offcanvas::backdrop {
+			overflow: hidden;
+			overscroll-behavior: contain;
+			background-color: rgb(0 0 0 / 0);
+			transition-property: background-color, display, overlay;
+			transition-duration: 0.3s;
+			transition-timing-function: ease-out;
+			transition-behavior: allow-discrete;
+		}
+
+		.offcanvas[open]:where(:not([data-closing]))::backdrop {
+			background-color: rgb(0 0 0 / 0.5);
+
+			@starting-style {
+				background-color: rgb(0 0 0 / 0);
+			}
+		}
+
+		.offcanvas__toolbar {
+			display: flex;
+			flex: 0 0 auto;
+			justify-content: flex-end;
+			padding: var(--spacing-half);
+		}
+
+		.offcanvas__close {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			width: 2.75rem;
+			height: 2.75rem;
+			padding: 0;
+			border: 0;
+			background-color: transparent;
+			color: var(--color-white);
+			cursor: pointer;
+		}
+
+		.offcanvas__close-icon {
+			width: 1.5rem;
+			height: 1.5rem;
+		}
+
+		.offcanvas__close:hover,
+		.offcanvas__close:focus-visible {
+			color: var(--color-secondary-semidark);
+		}
+
+		.offcanvas__body {
+			flex: 1 1 auto;
+			min-height: 0;
+			overflow: auto;
+			overscroll-behavior: contain;
+			padding: var(--spacing-single);
+		}
+
+		/* Motion */
+		@media (prefers-reduced-motion: no-preference) {
+			.offcanvas {
+				transform: translateX(100%);
+			}
+
+			.offcanvas[open]:where(:not([data-closing])) {
+				transform: translateX(0);
+
+				@starting-style {
+					transform: translateX(100%);
+				}
+			}
+		}
+
+		@media (prefers-reduced-motion: reduce) {
+			.offcanvas,
+			.offcanvas::backdrop {
+				transition-duration: 0.1s;
+			}
+		}
+	}
+</style>
