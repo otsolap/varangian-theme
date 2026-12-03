@@ -27,7 +27,7 @@
 	h2,
 	.h2 {
 		font-size: var(--heading-section-title-size);
-		line-height: var(--line-height-subheading);
+		line-height: var(--heading-section-title-line-height);
 		font-weight: 600;
 	}
 

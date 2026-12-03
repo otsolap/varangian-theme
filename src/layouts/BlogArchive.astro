@@ -61,4 +61,9 @@ const showHero = Boolean(
 ---
 
 {showHero && hero && <Hero {...hero} />}
-<ArchiveSection items={items} categories={categories} pageSize={pageSize} />
+<ArchiveSection
+	items={items}
+	categories={categories}
+	pageSize={pageSize}
+	lead={!showHero}
+/>

@@ -43,7 +43,8 @@
 		max-width: var(--container-desktop);
 	}
 
-	section:first-of-type {
+	main > section:first-child,
+	.section--lead {
 		padding-top: var(--section-space-lg);
 	}
 }

@@ -65,9 +65,11 @@
 		--spacing-quintuple: 5rem;
 		--spacing-sextuple: 6rem;
 
+		/* Section space */
 		--section-space: var(--spacing-double-quarter);
 		--section-space-lg: var(--spacing-triple-half);
 
+		/* Headings */
 		--heading-display-size: 2.25rem;
 		--heading-display-line-height: 1.1;
 		--heading-page-title-size: 1.75rem;
@@ -75,9 +77,11 @@
 		--heading-section-title-large-size: 1.875rem;
 		--heading-section-title-large-line-height: 1.15;
 		--heading-section-title-size: 1.5rem;
+		--heading-section-title-line-height: 1.25;
 		--heading-subsection-title-size: 1.1875rem;
 		--heading-subsection-title-line-height: 1.3;
 		--heading-card-title-size: 1.0625rem;
+		--heading-card-title-line-height: 1.32;
 	}
 
 	/* Tablet styles */
@@ -93,6 +97,8 @@
 	/* Laptop styles */
 	@media (width >= 1024px) {
 		:root {
+			--section-space: var(--spacing-double-half);
+			--section-space-lg: var(--spacing-quintuple);
 			--heading-display-size: 4rem;
 			--heading-page-title-size: 2.25rem;
 			--heading-page-title-line-height: 1.15;
@@ -102,8 +108,6 @@
 			--heading-subsection-title-size: 1.375rem;
 			--heading-subsection-title-line-height: 1.32;
 			--heading-card-title-size: 1.125rem;
-			--section-space: var(--spacing-double-half);
-			--section-space-lg: var(--spacing-quintuple);
 		}
 	}
 }

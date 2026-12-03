@@ -82,6 +82,11 @@ const items = cards.map((item) => ({
 			gap: var(--spacing-single);
 		}
 
+		.cards__title {
+			font-size: var(--heading-section-title-large-size);
+			line-height: var(--heading-section-title-large-line-height);
+		}
+
 		.cards__list {
 			gap: var(--spacing-single);
 			flex-wrap: wrap;
@@ -140,14 +145,10 @@ const items = cards.map((item) => ({
 			object-position: center;
 		}
 
-		.cards__title {
-			font-size: var(--heading-section-title-large-size);
-			line-height: var(--heading-section-title-large-line-height);
-		}
-
 		.card__title {
 			color: var(--color-white);
 			font-size: var(--heading-card-title-size);
+			line-height: var(--heading-card-title-line-height);
 			font-weight: 600;
 			padding-bottom: var(--spacing-single);
 			text-align: center;

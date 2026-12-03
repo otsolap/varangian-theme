@@ -20,6 +20,31 @@ This project uses custom CSS. Follow these standards:
 - Secondary: `--color-secondary`, `--color-secondary-dark`, `--color-secondary-semidark`, `--color-secondary-light`
 - Tertiary: `--color-tertiary`, `--color-tertiary-dark`, `--color-tertiary-light`
 
+## Type and space
+
+Heading size, heading line height, and section padding live on `:root` in `src/styles/partials/variables.css`. A wider screen replaces the variable there. A component reads the variable. Do not set a `rem` font size on a heading. Do not repeat that step in a component media query.
+
+Line height is a unitless number. Do not set `font-size` on `html` or `:root`.
+
+Type steps at 768px and 1024px. 1280px does not change type or section space. The mobile value is the base. The desktop size stays within 2.5 times the mobile size.
+
+| Role          | Use for                        | Variables                                                                         | Mobile    | 768px     | 1024px   | Line height                                       |
+| ------------- | ------------------------------ | --------------------------------------------------------------------------------- | --------- | --------- | -------- | ------------------------------------------------- |
+| Display       | Hero title                     | `--heading-display-size`, `--heading-display-line-height`                         | 2.25rem   | 3.25rem   | 4rem     | 1.1, then 1.08 from 768px                         |
+| Page title    | `h1`, article title            | `--heading-page-title-size`, `--heading-page-title-line-height`                   | 1.75rem   | 1.75rem   | 2.25rem  | 1.18, then 1.15 from 1024px                       |
+| Large section | Block title                    | `--heading-section-title-large-size`, `--heading-section-title-large-line-height` | 1.875rem  | 2.125rem  | 2.5rem   | 1.15, then 1.14 from 768px, then 1.12 from 1024px |
+| Section       | `h2`, banner title, form title | `--heading-section-title-size`, `--heading-section-title-line-height`             | 1.5rem    | 1.5rem    | 1.75rem  | 1.25 at every width                               |
+| Subsection    | `h3`                           | `--heading-subsection-title-size`, `--heading-subsection-title-line-height`       | 1.1875rem | 1.1875rem | 1.375rem | 1.3, then 1.32 from 1024px                        |
+| Card          | Card title                     | `--heading-card-title-size`, `--heading-card-title-line-height`                   | 1.0625rem | 1.0625rem | 1.125rem | 1.32 at every width                               |
+
+A large size jump gets a tighter line height at the wider step. A small step keeps one line height. Body text uses `--line-height-body` and does not step.
+
+Set both `font-size` and `line-height` from the same role. An element that is not that role sets its own size and its own line height. A hero subtitle is not a section title. Article description text is not a subsection title.
+
+Nav, footer, button labels, and inputs are chrome. Give them one `rem` size and one line height. Do not put chrome on a heading variable. Do not add a breakpoint only to change that size.
+
+Section block padding uses `--section-space`. Side padding stays `--spacing-double`. The first `section` in `main`, and a section with `section--lead`, uses `--section-space-lg` for the top padding. Those two variables change at 1024px only. Do not repeat that padding in a component media query.
+
 ## Cascade layer
 
 Theme component CSS stays in the component `<style>` block, inside `@layer varangian`. Put new theme rules there. The theme does not have per-component override files. Do not add `src/styles/hero.css` to this repo.
@@ -49,7 +74,8 @@ Screen widths live in `src/styles/partials/screens.css`.
 		gap: var(--spacing-single);
 
 		&__title {
-			font-size: var(--font-size-lg);
+			font-size: var(--heading-section-title-size);
+			line-height: var(--heading-section-title-line-height);
 		}
 	}
 
@@ -57,19 +83,13 @@ Screen widths live in `src/styles/partials/screens.css`.
 	@media (width >= 768px) {
 		.component {
 			flex-direction: row;
-
-			&__title {
-				font-size: var(--font-size-xl);
-			}
 		}
 	}
 
 	/* Laptop styles */
 	@media (width >= 1024px) {
 		.component {
-			&__title {
-				font-size: var(--font-size-2xl);
-			}
+			gap: var(--spacing-double);
 		}
 	}
 }
