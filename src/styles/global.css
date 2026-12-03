@@ -36,23 +36,14 @@
 	section {
 		margin: 0 auto;
 		width: 100%;
-		padding: var(--spacing-double);
+		padding-top: var(--section-space);
+		padding-bottom: var(--section-space);
+		padding-left: var(--spacing-double);
+		padding-right: var(--spacing-double);
 		max-width: var(--container-desktop);
 	}
 
-	/* Tablet styles */
-	@media (width >= 768px) {
-		section {
-			padding-top: var(--spacing-quadruple);
-			padding-bottom: var(--spacing-quadruple);
-		}
-	}
-
-	/* Desktop styles */
-	@media (width >= 1280px) {
-		section {
-			padding-top: var(--spacing-quintuple);
-			padding-bottom: var(--spacing-quintuple);
-		}
+	section:first-of-type {
+		padding-top: var(--section-space-lg);
 	}
 }

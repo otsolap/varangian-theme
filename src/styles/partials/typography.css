@@ -19,21 +19,22 @@
 
 	h1,
 	.h1 {
-		font-size: 2.5rem;
-		line-height: var(--line-height-heading);
+		font-size: var(--heading-page-title-size);
+		line-height: var(--heading-page-title-line-height);
 		font-weight: 700;
 	}
 
 	h2,
 	.h2 {
-		font-size: 2rem;
+		font-size: var(--heading-section-title-size);
 		line-height: var(--line-height-subheading);
 		font-weight: 600;
 	}
 
 	h3,
 	.h3 {
-		font-size: 1.5rem;
+		font-size: var(--heading-subsection-title-size);
+		line-height: var(--heading-subsection-title-line-height);
 		font-weight: 600;
 	}
 

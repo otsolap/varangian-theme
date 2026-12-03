@@ -144,7 +144,8 @@ const showImage = hasRenderableImage(image?.src);
 		}
 
 		.hero__title {
-			font-size: 3rem;
+			font-size: var(--heading-display-size);
+			line-height: var(--heading-display-line-height);
 			margin-bottom: initial;
 			overflow-wrap: break-word;
 			text-wrap: wrap;
@@ -246,7 +247,6 @@ const showImage = hasRenderableImage(image?.src);
 			}
 
 			.hero__title {
-				font-size: 3.5rem;
 				padding-bottom: var(--spacing-single);
 			}
 
