@@ -55,9 +55,11 @@ The theme footer adds an About cookies link to `/cookies` and a Cookie settings 
 
 Below `768px`, the cookie bar sits above `[data-mobile-footer]`. A replaced mobile bar that stays fixed needs that attribute.
 
-`VideoEmbed` keeps the player inside `YouTubeGate` until the visitor allows media cookies. A site block can wrap its own player with `varangian-theme/components/YouTubeGate.astro`. Pass the player address as `src`. Put the gate in a frame with `position: relative` and a 16:9 box.
+`VideoEmbed` keeps the player inside `CookieGate` until the visitor allows marketing cookies. A site block can wrap its own content with `varangian-theme/components/CookieGate.astro`. Set `group` to `statistics` or `marketing`. Put a video gate in a frame with `position: relative` and a 16:9 box.
 
-A saved choice fires `varangian:consent` on `document`. The detail is `{ media: boolean }`. The same event fires on load when a saved choice exists. `document.documentElement.dataset.consentMedia` is `"1"` or `"0"`.
+Pass `analyticsId` to `Layout` when the site uses Google Analytics. The measurement id looks like `G-XXXXXXXX`. The tag listens for the consent event and starts only after the visitor allows statistics cookies.
+
+A saved choice fires `varangian:consent` on `document`. The detail is `{ necessary: true, statistics: boolean, marketing: boolean }`. The same event fires on load when a saved choice exists. `document.documentElement.dataset.consentStatistics` and `dataset.consentMarketing` are `"1"` or `"0"`.
 
 ## Offcanvas
 

@@ -1,6 +1,6 @@
 ---
 const consentSummary =
-	'This site uses necessary cookies to work. Some content also needs media cookies. You can change this choice later.';
+	'This site uses necessary cookies to work. Statistics and marketing cookies are optional. You can change this choice later.';
 const consentMoreLabel = 'Read more about the cookies we use.';
 ---
 
@@ -73,17 +73,32 @@ const consentMoreLabel = 'Read more about the cookies we use.';
 				</p>
 			</div>
 			<div class="cookie-consent__group">
-				<label class="cookie-consent__choice" for="cookie-consent-media">
+				<label class="cookie-consent__choice" for="cookie-consent-statistics">
 					<input
-						id="cookie-consent-media"
+						id="cookie-consent-statistics"
 						type="checkbox"
-						name="media"
-						data-consent-media
-						aria-describedby="cookie-consent-media-help"
+						name="statistics"
+						data-consent-statistics
+						aria-describedby="cookie-consent-statistics-help"
 					/>
-					<span>Media</span>
+					<span>Statistics</span>
 				</label>
-				<p class="cookie-consent__detail" id="cookie-consent-media-help">
+				<p class="cookie-consent__detail" id="cookie-consent-statistics-help">
+					Counts how this site is used.
+				</p>
+			</div>
+			<div class="cookie-consent__group">
+				<label class="cookie-consent__choice" for="cookie-consent-marketing">
+					<input
+						id="cookie-consent-marketing"
+						type="checkbox"
+						name="marketing"
+						data-consent-marketing
+						aria-describedby="cookie-consent-marketing-help"
+					/>
+					<span>Marketing</span>
+				</label>
+				<p class="cookie-consent__detail" id="cookie-consent-marketing-help">
 					Shows content from other sites. Those sites can set their own cookies.
 				</p>
 			</div>

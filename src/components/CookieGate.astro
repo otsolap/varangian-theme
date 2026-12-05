@@ -1,40 +1,29 @@
 ---
 interface Props {
-	src: string;
+	group: 'statistics' | 'marketing';
 }
 
-const { src } = Astro.props;
+const { group } = Astro.props;
+const groupLabel = group === 'statistics' ? 'Statistics' : 'Marketing';
 ---
 
-<div class="youtube-gate" data-youtube-gate>
-	<div class="youtube-gate__notice" data-youtube-notice>
-		<p class="youtube-gate__text">
-			To show this content, allow the Media cookie group.
+<div class="cookie-gate" data-consent-gate={group}>
+	<div class="cookie-gate__notice" data-consent-notice>
+		<p class="cookie-gate__text">
+			To show this content, allow the {groupLabel} cookie group.
 		</p>
 		<button class="button button--secondary" type="button" data-consent-open>
 			Change your cookie settings
 		</button>
 	</div>
 	<template>
-		<iframe
-			class="youtube-gate__player"
-			title="YouTube video"
-			src={src}
-			width="1280"
-			height="720"
-			allow="autoplay; encrypted-media; picture-in-picture"
-			allowfullscreen
-			loading="lazy"
-			referrerpolicy="strict-origin-when-cross-origin"
-		></iframe>
+		<slot />
 	</template>
 </div>
 
 <style>
 	@layer varangian {
-		.youtube-gate {
-			position: absolute;
-			inset: 0;
+		.cookie-gate {
 			display: flex;
 			align-items: center;
 			justify-content: center;
@@ -43,7 +32,7 @@ const { src } = Astro.props;
 			background-color: var(--color-white);
 		}
 
-		.youtube-gate__notice {
+		.cookie-gate__notice {
 			display: flex;
 			flex-direction: column;
 			align-items: center;
@@ -52,35 +41,27 @@ const { src } = Astro.props;
 			text-align: center;
 		}
 
-		.youtube-gate__notice[hidden] {
+		.cookie-gate__notice[hidden] {
 			display: none;
 		}
 
-		.youtube-gate__text {
+		.cookie-gate__text {
 			margin: 0;
 		}
 
-		.youtube-gate :global(.youtube-gate__player) {
-			position: absolute;
-			inset: 0;
-			width: 100%;
-			height: 100%;
-			border: 0;
-		}
-
-		.youtube-gate .button:focus-visible {
+		.cookie-gate .button:focus-visible {
 			outline: 0.125rem solid var(--color-primary);
 			outline-offset: 0.125rem;
 		}
 
 		@media (pointer: coarse) {
-			.youtube-gate .button {
+			.cookie-gate .button {
 				min-block-size: 2.75rem;
 			}
 		}
 
 		@media (forced-colors: active) {
-			.youtube-gate {
+			.cookie-gate {
 				border: 0.0625rem solid CanvasText;
 				background-color: Canvas;
 				color: CanvasText;

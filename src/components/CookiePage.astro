@@ -8,28 +8,41 @@ const cookies = [
 		lifetime: 'First-party cookie, 180 days. Necessary. Set after you choose.',
 	},
 	{
+		name: '_ga',
+		purpose: 'Google Analytics uses this cookie to tell visitors apart.',
+		lifetime:
+			'First-party cookie, 2 years. Statistics. Set after you allow statistics cookies.',
+	},
+	{
+		name: '_ga_*',
+		purpose: 'Google Analytics uses this cookie to keep the visit.',
+		lifetime:
+			'First-party cookie, 2 years. Statistics. Set after you allow statistics cookies.',
+	},
+	{
 		name: 'YSC',
 		purpose:
 			'YouTube uses this cookie to check that requests in one visit come from you.',
-		lifetime: 'Third-party session cookie. Removed when you close the browser.',
+		lifetime:
+			'Third-party session cookie. Marketing. Removed when you close the browser.',
 	},
 	{
 		name: 'VISITOR_INFO1_LIVE',
 		purpose:
 			'YouTube uses this cookie for the player. Google is replacing it with __Secure-YNID.',
-		lifetime: 'Third-party cookie, 6 months.',
+		lifetime: 'Third-party cookie, 6 months. Marketing.',
 	},
 	{
 		name: '__Secure-YNID',
 		purpose:
 			'YouTube uses this cookie for the player and to find problems in the service.',
-		lifetime: 'Third-party cookie, 6 months.',
+		lifetime: 'Third-party cookie, 6 months. Marketing.',
 	},
 	{
 		name: 'PREF',
 		purpose:
 			'YouTube uses this cookie for playback choices, such as player size.',
-		lifetime: 'Third-party cookie. YouTube sets the lifetime.',
+		lifetime: 'Third-party cookie. Marketing. YouTube sets the lifetime.',
 	},
 ];
 
@@ -70,8 +83,9 @@ const moreLinks = [
 	</p>
 	<h2 id="cookie-table-title">Cookies used on this site</h2>
 	<p>
-		The YouTube rows are set only after you allow media cookies and a video
-		loads. YouTube can change those cookies. This site does not read them.
+		The statistics rows are set only after you allow statistics cookies. The
+		YouTube rows are set only after you allow marketing cookies and a video
+		loads. Those sites can change their cookies. This site does not read them.
 	</p>
 	<div
 		class="cookie-page__scroll"
