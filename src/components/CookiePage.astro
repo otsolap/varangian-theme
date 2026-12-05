@@ -1,3 +1,54 @@
+---
+import { CONSENT_COOKIE } from '../scripts/cookie-consent';
+
+const cookies = [
+	{
+		name: CONSENT_COOKIE,
+		purpose: 'Stores your cookie choice on this browser.',
+		lifetime: 'First-party cookie, 180 days. Necessary. Set after you choose.',
+	},
+	{
+		name: 'YSC',
+		purpose:
+			'YouTube uses this cookie to check that requests in one visit come from you.',
+		lifetime: 'Third-party session cookie. Removed when you close the browser.',
+	},
+	{
+		name: 'VISITOR_INFO1_LIVE',
+		purpose:
+			'YouTube uses this cookie for the player. Google is replacing it with __Secure-YNID.',
+		lifetime: 'Third-party cookie, 6 months.',
+	},
+	{
+		name: '__Secure-YNID',
+		purpose:
+			'YouTube uses this cookie for the player and to find problems in the service.',
+		lifetime: 'Third-party cookie, 6 months.',
+	},
+	{
+		name: 'PREF',
+		purpose:
+			'YouTube uses this cookie for playback choices, such as player size.',
+		lifetime: 'Third-party cookie. YouTube sets the lifetime.',
+	},
+];
+
+const moreLinks = [
+	{
+		href: 'https://en.wikipedia.org/wiki/HTTP_cookie',
+		title: 'HTTP cookie',
+	},
+	{
+		href: 'https://policies.google.com/technologies/cookies?hl=en-GB',
+		title: 'How Google uses cookies',
+	},
+	{
+		href: 'https://www.kyberturvallisuuskeskus.fi/fi/toimintamme/saantely-ja-valvonta/evasteet',
+		title: 'Finnish Transport and Communications Agency: cookies',
+	},
+];
+---
+
 <section class="cookie-page">
 	<h1>About cookies</h1>
 	<p>
@@ -38,64 +89,23 @@
 				</tr>
 			</thead>
 			<tbody>
-				<tr>
-					<th scope="row">varangian-consent</th>
-					<td>Stores your cookie choice on this browser.</td>
-					<td>
-						First-party cookie, 180 days. Necessary. Set after you choose.
-					</td>
-				</tr>
-				<tr>
-					<th scope="row">YSC</th>
-					<td>
-						YouTube uses this cookie to check that requests in one visit come
-						from you.
-					</td>
-					<td>
-						Third-party session cookie. Removed when you close the browser.
-					</td>
-				</tr>
-				<tr>
-					<th scope="row">VISITOR_INFO1_LIVE</th>
-					<td>
-						YouTube uses this cookie for the player. Google is replacing it with
-						__Secure-YNID.
-					</td>
-					<td>Third-party cookie, 6 months.</td>
-				</tr>
-				<tr>
-					<th scope="row">__Secure-YNID</th>
-					<td>
-						YouTube uses this cookie for the player and to find problems in the
-						service.
-					</td>
-					<td>Third-party cookie, 6 months.</td>
-				</tr>
-				<tr>
-					<th scope="row">PREF</th>
-					<td>
-						YouTube uses this cookie for playback choices, such as player size.
-					</td>
-					<td>Third-party cookie. YouTube sets the lifetime.</td>
-				</tr>
+				{cookies.map((cookie) => (
+					<tr>
+						<th scope="row">{cookie.name}</th>
+						<td>{cookie.purpose}</td>
+						<td>{cookie.lifetime}</td>
+					</tr>
+				))}
 			</tbody>
 		</table>
 	</div>
 	<h2>More about cookies</h2>
 	<ul>
-		<li>
-			<a href="https://en.wikipedia.org/wiki/HTTP_cookie">HTTP cookie</a>
-		</li>
-		<li>
-			<a href="https://policies.google.com/technologies/cookies?hl=en-GB">
-				How Google uses cookies
-			</a>
-		</li>
-		<li>
-			<a href="https://www.kyberturvallisuuskeskus.fi/fi/toimintamme/saantely-ja-valvonta/evasteet">
-				Finnish Transport and Communications Agency: cookies
-			</a>
-		</li>
+		{moreLinks.map((link) => (
+			<li>
+				<a href={link.href}>{link.title}</a>
+			</li>
+		))}
 	</ul>
 </section>
 

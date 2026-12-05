@@ -53,6 +53,8 @@ import CookiePage from 'varangian-theme/components/CookiePage.astro';
 
 The theme footer adds an About cookies link to `/cookies` and a Cookie settings button with `data-consent-open`. A replaced footer needs that same link and that same button.
 
+Below `768px`, the cookie bar sits above `[data-mobile-footer]`. A replaced mobile bar that stays fixed needs that attribute.
+
 `VideoEmbed` keeps the player inside `YouTubeGate` until the visitor allows media cookies. A site block can wrap its own player with `varangian-theme/components/YouTubeGate.astro`. Pass the player address as `src`. Put the gate in a frame with `position: relative` and a 16:9 box.
 
 A saved choice fires `varangian:consent` on `document`. The detail is `{ media: boolean }`. The same event fires on load when a saved choice exists. `document.documentElement.dataset.consentMedia` is `"1"` or `"0"`.

@@ -18,32 +18,43 @@ export function consentMedia(cookie: string): boolean | null {
 	for (const part of cookie.split(';')) {
 		const item = part.trim();
 		if (!item.startsWith(prefix)) continue;
-		const value = item.slice(prefix.length);
-		if (value === 'media=1') return true;
-		if (value === 'media=0') return false;
+		if (item === `${prefix}media=1`) return true;
+		if (item === `${prefix}media=0`) return false;
 		return null;
 	}
 	return null;
 }
 
 export function consentCookieValue(media: boolean, secure: boolean): string {
-	const flag = secure ? '; Secure' : '';
-	return `${CONSENT_COOKIE}=media=${media ? '1' : '0'}; Path=/; Max-Age=${MAX_AGE}; SameSite=Lax${flag}`;
+	const parts = [
+		`${CONSENT_COOKIE}=media=${media ? '1' : '0'}`,
+		'Path=/',
+		`Max-Age=${MAX_AGE}`,
+		'SameSite=Lax',
+	];
+	if (secure) parts.push('Secure');
+	return parts.join('; ');
+}
+
+function youtubeNotice(gate: HTMLElement) {
+	const notice = gate.querySelector('[data-youtube-notice]');
+	if (!(notice instanceof HTMLElement)) return null;
+	return notice;
 }
 
 function showPlayer(gate: HTMLElement) {
 	if (gate.querySelector('iframe')) return;
 	const template = gate.querySelector('template');
-	const notice = gate.querySelector('[data-youtube-notice]');
 	if (!(template instanceof HTMLTemplateElement)) return;
-	if (notice instanceof HTMLElement) notice.hidden = true;
+	const notice = youtubeNotice(gate);
+	if (notice) notice.hidden = true;
 	gate.append(template.content.cloneNode(true));
 }
 
 function hidePlayer(gate: HTMLElement) {
 	gate.querySelector('iframe')?.remove();
-	const notice = gate.querySelector('[data-youtube-notice]');
-	if (notice instanceof HTMLElement) notice.hidden = false;
+	const notice = youtubeNotice(gate);
+	if (notice) notice.hidden = false;
 }
 
 function publishConsent(media: boolean) {
@@ -61,61 +72,69 @@ function applyMedia(allowed: boolean) {
 	}
 }
 
+function pointerIsOutside(event: PointerEvent, dialog: HTMLDialogElement) {
+	const rect = dialog.getBoundingClientRect();
+	return (
+		event.clientX < rect.left ||
+		event.clientX > rect.right ||
+		event.clientY < rect.top ||
+		event.clientY > rect.bottom
+	);
+}
+
 function enableLightDismiss(dialog: HTMLDialogElement) {
 	if ('closedBy' in HTMLDialogElement.prototype) return;
+
 	let pressedOutside = false;
-	const outside = (event: PointerEvent) => {
-		const rect = dialog.getBoundingClientRect();
-		return (
-			event.clientX < rect.left ||
-			event.clientX > rect.right ||
-			event.clientY < rect.top ||
-			event.clientY > rect.bottom
-		);
-	};
 	dialog.addEventListener('pointerdown', (event) => {
-		pressedOutside = outside(event);
+		pressedOutside = pointerIsOutside(event, dialog);
 	});
 	dialog.addEventListener('pointerup', (event) => {
-		if (pressedOutside && outside(event)) dialog.close();
+		if (!pressedOutside || !pointerIsOutside(event, dialog)) return;
+		dialog.close();
 	});
 }
 
-export function startCookieConsent() {
-	if (started) return;
+function hideBanner(banner: HTMLElement) {
+	if (banner.hidden) return;
+	banner.hidden = true;
+	// Wait until the browser drops focus from the hidden bar.
+	setTimeout(() => {
+		const active = document.activeElement;
+		const bannerLostFocus =
+			active === document.body ||
+			(active instanceof Node && banner.contains(active));
+		if (!bannerLostFocus) return;
+		const settings = document.querySelector('footer [data-consent-open]');
+		if (settings instanceof HTMLElement) settings.focus();
+	}, 0);
+}
+
+interface ConsentElements {
+	dialog: HTMLDialogElement;
+	banner: HTMLElement;
+	mediaInput: HTMLInputElement;
+}
+
+function findConsentElements(): ConsentElements | null {
 	const dialog = document.querySelector('#cookie-consent');
 	const banner = document.querySelector('[data-cookie-banner]');
 	const mediaInput = document.querySelector('[data-consent-media]');
-	if (
-		!(dialog instanceof HTMLDialogElement) ||
-		!(banner instanceof HTMLElement) ||
-		!(mediaInput instanceof HTMLInputElement)
-	) {
-		return;
-	}
-	started = true;
+	if (!(dialog instanceof HTMLDialogElement)) return null;
+	if (!(banner instanceof HTMLElement)) return null;
+	if (!(mediaInput instanceof HTMLInputElement)) return null;
+	return { dialog, banner, mediaInput };
+}
 
-	const hideBanner = () => {
-		if (banner.hidden) return;
-		banner.hidden = true;
-		// Wait until the browser drops focus from the hidden bar.
-		setTimeout(() => {
-			const active = document.activeElement;
-			const lost =
-				active === document.body ||
-				(active instanceof Node && banner.contains(active));
-			if (!lost) return;
-			const settings = document.querySelector('footer [data-consent-open]');
-			if (settings instanceof HTMLElement) settings.focus();
-		}, 0);
-	};
+function bindConsentUi(elements: ConsentElements) {
+	const { dialog, banner, mediaInput } = elements;
 
 	const writeConsent = (media: boolean) => {
 		document.cookie = consentCookieValue(media, location.protocol === 'https:');
 		mediaInput.checked = media;
 		applyMedia(media);
 		publishConsent(media);
-		hideBanner();
+		hideBanner(banner);
 	};
 
 	const openDialog = () => {
@@ -143,9 +162,11 @@ export function startCookieConsent() {
 		const choice = target.closest('[data-consent-choice]');
 		if (!(choice instanceof HTMLElement)) return;
 		if (choice.dataset.consentChoice === 'accept') writeConsent(true);
-		if (choice.dataset.consentChoice === 'reject') writeConsent(false);
+		else if (choice.dataset.consentChoice === 'reject') writeConsent(false);
 	});
+}
 
+function applySavedConsent(banner: HTMLElement) {
 	const saved = consentMedia(document.cookie);
 	if (saved === null) {
 		banner.hidden = false;
@@ -155,4 +176,13 @@ export function startCookieConsent() {
 	}
 	applyMedia(saved);
 	publishConsent(saved);
+}
+
+export function startCookieConsent() {
+	if (started) return;
+	const elements = findConsentElements();
+	if (!elements) return;
+	started = true;
+	bindConsentUi(elements);
+	applySavedConsent(elements.banner);
 }

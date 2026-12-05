@@ -1,3 +1,9 @@
+---
+const consentSummary =
+	'This site uses necessary cookies to work. Some content also needs media cookies. You can change this choice later.';
+const consentMoreLabel = 'Read more about the cookies we use.';
+---
+
 <div
 	class="cookie-banner"
 	role="region"
@@ -8,9 +14,8 @@
 	<div class="cookie-banner__copy">
 		<p class="cookie-banner__title">This site uses cookies</p>
 		<p class="cookie-banner__text" id="cookie-banner-text">
-			This site uses necessary cookies to work. Some content also needs media
-			cookies. You can change this choice later.
-			<a href="/cookies">Read more about the cookies we use.</a>
+			{consentSummary}
+			<a href="/cookies">{consentMoreLabel}</a>
 		</p>
 	</div>
 	<div class="cookie-banner__actions">
@@ -56,9 +61,8 @@
 			</button>
 		</div>
 		<p class="cookie-consent__intro" id="cookie-consent-intro">
-			This site uses necessary cookies to work. Some content also needs media
-			cookies. You can change this choice later.
-			<a href="/cookies">Read more about the cookies we use.</a>
+			{consentSummary}
+			<a href="/cookies">{consentMoreLabel}</a>
 		</p>
 		<fieldset class="cookie-consent__groups">
 			<legend class="cookie-consent__legend">Cookie groups</legend>
@@ -120,7 +124,7 @@
 			position: fixed;
 			z-index: 60;
 			inset-inline: 0;
-			/* Clear the 4rem mobile bar and its top border. */
+			/* Clear the 4rem mobile bar and its 0.125rem top border. */
 			bottom: 4.125rem;
 			width: 100%;
 			max-width: none;
@@ -134,6 +138,18 @@
 			color: var(--color-black);
 			background-color: var(--color-white);
 			border-top: 0.125rem solid var(--color-black);
+		}
+
+		:global(body:not(:has([data-mobile-footer]))) .cookie-banner:not([hidden]) {
+			bottom: 0;
+		}
+
+		:global(footer [data-consent-open]) {
+			scroll-margin-bottom: 4.125rem;
+		}
+
+		:global(body:not(:has([data-mobile-footer])) footer [data-consent-open]) {
+			scroll-margin-bottom: 0;
 		}
 
 		.cookie-banner__copy {
@@ -287,6 +303,10 @@
 			.cookie-banner:not([hidden]) {
 				bottom: 0;
 				padding-inline: var(--spacing-double);
+			}
+
+			:global(footer [data-consent-open]) {
+				scroll-margin-bottom: 0;
 			}
 		}
 
