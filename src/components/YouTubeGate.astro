@@ -1,0 +1,90 @@
+---
+interface Props {
+	src: string;
+}
+
+const { src } = Astro.props;
+---
+
+<div class="youtube-gate" data-youtube-gate>
+	<div class="youtube-gate__notice" data-youtube-notice>
+		<p class="youtube-gate__text">
+			To show this content, allow the Media cookie group.
+		</p>
+		<button class="button button--secondary" type="button" data-consent-open>
+			Change your cookie settings
+		</button>
+	</div>
+	<template>
+		<iframe
+			class="youtube-gate__player"
+			title="YouTube video"
+			src={src}
+			width="1280"
+			height="720"
+			allow="autoplay; encrypted-media; picture-in-picture"
+			allowfullscreen
+			loading="lazy"
+			referrerpolicy="strict-origin-when-cross-origin"
+		></iframe>
+	</template>
+</div>
+
+<style>
+	@layer varangian {
+		.youtube-gate {
+			position: absolute;
+			inset: 0;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			padding: var(--spacing-single);
+			color: var(--color-black);
+			background-color: var(--color-white);
+		}
+
+		.youtube-gate__notice {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			gap: var(--spacing-single);
+			max-width: 24rem;
+			text-align: center;
+		}
+
+		.youtube-gate__notice[hidden] {
+			display: none;
+		}
+
+		.youtube-gate__text {
+			margin: 0;
+		}
+
+		.youtube-gate :global(.youtube-gate__player) {
+			position: absolute;
+			inset: 0;
+			width: 100%;
+			height: 100%;
+			border: 0;
+		}
+
+		.youtube-gate .button:focus-visible {
+			outline: 0.125rem solid var(--color-primary);
+			outline-offset: 0.125rem;
+		}
+
+		@media (pointer: coarse) {
+			.youtube-gate .button {
+				min-block-size: 2.75rem;
+			}
+		}
+
+		@media (forced-colors: active) {
+			.youtube-gate {
+				border: 0.0625rem solid CanvasText;
+				background-color: Canvas;
+				color: CanvasText;
+			}
+		}
+	}
+</style>

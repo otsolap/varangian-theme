@@ -1,4 +1,6 @@
 ---
+import YouTubeGate from '../YouTubeGate.astro';
+
 interface Props {
 	id?: string;
 	url?: string;
@@ -16,21 +18,14 @@ function youtubeId(value: string) {
 
 const videoId = url ? youtubeId(url) : undefined;
 const src = videoId
-	? `https://www.youtube.com/embed/${videoId}?rel=0&modestbranding=1`
+	? `https://www.youtube-nocookie.com/embed/${videoId}?rel=0&modestbranding=1`
 	: undefined;
 ---
 
 {src && (
 	<section class="video-embed" id={id}>
 		<div class="video-embed__frame">
-			<iframe
-				class="video-embed__player"
-				title="YouTube video"
-				src={src}
-				allow="autoplay; encrypted-media; picture-in-picture"
-				allowfullscreen
-				loading="lazy"
-			/>
+			<YouTubeGate src={src} />
 		</div>
 	</section>
 )}
@@ -43,14 +38,9 @@ const src = videoId
 		}
 
 		.video-embed__frame {
+			position: relative;
 			width: 100%;
 			aspect-ratio: 16 / 9;
-		}
-
-		.video-embed__player {
-			width: 100%;
-			height: 100%;
-			border: 0;
 		}
 
 		/* Tablet styles */

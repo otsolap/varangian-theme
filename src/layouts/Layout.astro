@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import CookieConsent from '../components/CookieConsent.astro';
 import Header from '../components/navigation/Header.astro';
 import Footer from '../components/navigation/Footer.astro';
 import MobileFooter from '../components/navigation/MobileFooter.astro';
@@ -80,6 +81,7 @@ const {
 		<slot name="footer">
 			<Footer {...navigation.footer} />
 		</slot>
+		<CookieConsent />
 		<slot name="mobile-footer">
 			<MobileFooter links={navigation.header.links} />
 		</slot>

@@ -62,25 +62,33 @@ const socialLinks = social?.links?.filter((link) => link.href) ?? [];
 			{brand?.description && <p class="footer__text">{brand.description}</p>}
 		</div>
 	</div>
-	{subFooter && (
-		<div class="footer__sub">
-			<div class="footer__sub-inner">
-				{subFooter.title && (
-					<span class="footer__brand">
-						{subFooter.title} &#169; {year}
-					</span>
-				)}
-				{subFooter.link?.href && (
-					<>
-						<span class="desktop-only"> &#124;</span>
-						<a class="footer__legal" href={subFooter.link.href}>
-							{subFooter.link.title}
-						</a>
-					</>
-				)}
-			</div>
+	<div class="footer__sub">
+		<div class="footer__sub-inner">
+			{subFooter?.title && (
+				<span class="footer__brand">
+					{subFooter.title} &#169; {year}
+				</span>
+			)}
+			{subFooter?.link?.href && (
+				<>
+					<span class="desktop-only"> &#124;</span>
+					<a class="footer__legal" href={subFooter.link.href}>
+						{subFooter.link.title}
+					</a>
+				</>
+			)}
+			{(subFooter?.title || subFooter?.link?.href) && (
+				<span class="desktop-only"> &#124;</span>
+			)}
+			<a class="footer__legal" href="/cookies">
+				About cookies
+			</a>
+			<span class="desktop-only"> &#124;</span>
+			<button class="footer__cookie" type="button" data-consent-open>
+				Cookie settings
+			</button>
 		</div>
-	)}
+	</div>
 </footer>
 
 <style>
@@ -140,6 +148,21 @@ const socialLinks = social?.links?.filter((link) => link.href) ?? [];
 			transition: color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 		}
 
+		.footer__cookie {
+			display: inline-flex;
+			align-items: center;
+			margin: 0;
+			padding: 0;
+			border: 0;
+			color: inherit;
+			background-color: transparent;
+			font-size: 1rem;
+			line-height: 1;
+			font-weight: 700;
+			cursor: pointer;
+			transition: color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+		}
+
 		.footer__link {
 			display: inline-flex;
 			align-items: center;
@@ -174,7 +197,9 @@ const socialLinks = social?.links?.filter((link) => link.href) ?? [];
 		.footer__link:focus,
 		.footer__link:hover,
 		.footer__legal:focus,
-		.footer__legal:hover {
+		.footer__legal:hover,
+		.footer__cookie:focus,
+		.footer__cookie:hover {
 			color: var(--color-secondary);
 		}
 
@@ -263,6 +288,12 @@ const socialLinks = social?.links?.filter((link) => link.href) ?? [];
 
 			.footer__legal {
 				padding-left: var(--spacing-half);
+			}
+		}
+
+		@media (pointer: coarse) {
+			.footer__cookie {
+				min-block-size: 2.75rem;
 			}
 		}
 	}

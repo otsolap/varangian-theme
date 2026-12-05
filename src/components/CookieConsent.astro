@@ -1,0 +1,318 @@
+<div
+	class="cookie-banner"
+	role="region"
+	aria-label="Cookies"
+	data-cookie-banner
+	hidden
+>
+	<div class="cookie-banner__copy">
+		<p class="cookie-banner__title">This site uses cookies</p>
+		<p class="cookie-banner__text" id="cookie-banner-text">
+			This site uses necessary cookies to work. Some content also needs media
+			cookies. You can change this choice later.
+			<a href="/cookies">Read more about the cookies we use.</a>
+		</p>
+	</div>
+	<div class="cookie-banner__actions">
+		<button
+			class="button button--secondary"
+			type="button"
+			data-consent-choice="reject"
+			aria-describedby="cookie-banner-text"
+		>
+			Necessary only
+		</button>
+		<button class="button button--tertiary" type="button" data-consent-open>
+			Cookie settings
+		</button>
+		<button
+			class="button button--secondary"
+			type="button"
+			data-consent-choice="accept"
+		>
+			Accept all
+		</button>
+	</div>
+</div>
+
+<dialog
+	id="cookie-consent"
+	class="cookie-consent"
+	closedby="any"
+	aria-labelledby="cookie-consent-title"
+>
+	<form class="cookie-consent__form" method="dialog">
+		<div class="cookie-consent__head">
+			<h1 class="cookie-consent__title" id="cookie-consent-title">
+				Cookie settings
+			</h1>
+			<button
+				class="cookie-consent__close"
+				type="submit"
+				value="dismiss"
+				aria-label="Close"
+			>
+				<span aria-hidden="true">&times;</span>
+			</button>
+		</div>
+		<p class="cookie-consent__intro" id="cookie-consent-intro">
+			This site uses necessary cookies to work. Some content also needs media
+			cookies. You can change this choice later.
+			<a href="/cookies">Read more about the cookies we use.</a>
+		</p>
+		<fieldset class="cookie-consent__groups">
+			<legend class="cookie-consent__legend">Cookie groups</legend>
+			<div class="cookie-consent__group">
+				<p class="cookie-consent__name">Necessary</p>
+				<p class="cookie-consent__detail">
+					Needed for the site to work. Always on.
+				</p>
+			</div>
+			<div class="cookie-consent__group">
+				<label class="cookie-consent__choice" for="cookie-consent-media">
+					<input
+						id="cookie-consent-media"
+						type="checkbox"
+						name="media"
+						data-consent-media
+						aria-describedby="cookie-consent-media-help"
+					/>
+					<span>Media</span>
+				</label>
+				<p class="cookie-consent__detail" id="cookie-consent-media-help">
+					Shows content from other sites. Those sites can set their own cookies.
+				</p>
+			</div>
+		</fieldset>
+		<div class="cookie-consent__actions">
+			<button
+				class="button button--secondary"
+				type="submit"
+				value="reject"
+				autofocus
+				aria-describedby="cookie-consent-intro"
+			>
+				Necessary only
+			</button>
+			<button class="button button--secondary" type="submit" value="accept">
+				Accept all
+			</button>
+			<button class="button button--tertiary" type="submit" value="save">
+				Save
+			</button>
+		</div>
+	</form>
+</dialog>
+
+<script>
+	import { startCookieConsent } from '../scripts/cookie-consent';
+
+	startCookieConsent();
+</script>
+
+<style>
+	@layer varangian {
+		.cookie-banner[hidden] {
+			display: none;
+		}
+
+		.cookie-banner:not([hidden]) {
+			position: fixed;
+			z-index: 60;
+			inset-inline: 0;
+			/* Clear the 4rem mobile bar and its top border. */
+			bottom: 4.125rem;
+			width: 100%;
+			max-width: none;
+			margin: 0;
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			justify-content: space-between;
+			gap: var(--spacing-single);
+			padding: var(--spacing-single);
+			color: var(--color-black);
+			background-color: var(--color-white);
+			border-top: 0.125rem solid var(--color-black);
+		}
+
+		.cookie-banner__copy {
+			display: flex;
+			flex: 1 1 16rem;
+			flex-direction: column;
+			gap: var(--spacing-half);
+		}
+
+		.cookie-banner__title,
+		.cookie-banner__text {
+			margin: 0;
+		}
+
+		.cookie-banner__title {
+			font-weight: 700;
+		}
+
+		.cookie-banner__text a,
+		.cookie-consent__intro a {
+			color: inherit;
+			text-decoration-line: underline;
+			text-underline-offset: 0.2em;
+		}
+
+		.cookie-banner__actions,
+		.cookie-consent__actions {
+			display: flex;
+			flex-wrap: wrap;
+			gap: var(--spacing-half);
+		}
+
+		.cookie-banner__actions .button,
+		.cookie-consent__actions .button {
+			flex: 1 1 8rem;
+		}
+
+		.cookie-consent[open] {
+			display: flex;
+			flex-direction: column;
+			width: min(36rem, calc(100% - 2rem));
+			max-block-size: calc(100dvh - 2rem);
+			margin: auto;
+			padding: var(--spacing-double);
+			overflow: auto;
+			color: var(--color-black);
+			background-color: var(--color-white);
+			border: 0;
+		}
+
+		.cookie-consent:modal {
+			overscroll-behavior: contain;
+		}
+
+		.cookie-consent::backdrop {
+			background-color: rgb(0 0 0 / 50%);
+			overflow: hidden;
+			overscroll-behavior: contain;
+		}
+
+		.cookie-consent__form {
+			display: flex;
+			flex-direction: column;
+			gap: var(--spacing-single);
+			width: 100%;
+			margin: 0;
+		}
+
+		.cookie-consent__head {
+			display: flex;
+			align-items: flex-start;
+			justify-content: space-between;
+			gap: var(--spacing-single);
+		}
+
+		.cookie-consent__title {
+			margin: 0;
+		}
+
+		.cookie-consent__close {
+			display: flex;
+			flex: none;
+			align-items: center;
+			justify-content: center;
+			width: 2.75rem;
+			height: 2.75rem;
+			margin: 0;
+			padding: 0;
+			border: 0;
+			color: var(--color-black);
+			background-color: transparent;
+			font-size: 1.5rem;
+			line-height: 1;
+			cursor: pointer;
+		}
+
+		.cookie-consent__intro,
+		.cookie-consent__name,
+		.cookie-consent__detail {
+			margin: 0;
+		}
+
+		.cookie-consent__groups {
+			display: flex;
+			flex-direction: column;
+			gap: var(--spacing-single);
+			margin: 0;
+			padding: 0;
+			border: 0;
+		}
+
+		.cookie-consent__legend {
+			margin: 0;
+			padding: 0;
+			font-weight: 700;
+		}
+
+		.cookie-consent__group {
+			display: flex;
+			flex-direction: column;
+			gap: var(--spacing-quarter);
+		}
+
+		.cookie-consent__name {
+			font-weight: 700;
+		}
+
+		.cookie-consent__choice {
+			display: flex;
+			align-items: center;
+			gap: var(--spacing-half);
+			font-weight: 700;
+			cursor: pointer;
+		}
+
+		.cookie-consent__choice input {
+			width: 1.25rem;
+			height: 1.25rem;
+			margin: 0;
+		}
+
+		.cookie-banner .button:focus-visible,
+		.cookie-consent .button:focus-visible,
+		.cookie-consent__close:focus-visible {
+			outline: 0.125rem solid var(--color-primary);
+			outline-offset: 0.125rem;
+		}
+
+		/* Tablet styles */
+		@media (width >= 768px) {
+			.cookie-banner:not([hidden]) {
+				bottom: 0;
+				padding-inline: var(--spacing-double);
+			}
+		}
+
+		@media (pointer: coarse) {
+			.cookie-banner .button,
+			.cookie-consent .button {
+				min-block-size: 2.75rem;
+			}
+
+			.cookie-consent__choice input {
+				width: 1.5rem;
+				height: 1.5rem;
+			}
+		}
+
+		@media (forced-colors: active) {
+			.cookie-banner:not([hidden]),
+			.cookie-consent[open] {
+				border: 0.0625rem solid CanvasText;
+				background-color: Canvas;
+				color: CanvasText;
+			}
+
+			.cookie-consent::backdrop {
+				background-color: Canvas;
+			}
+		}
+	}
+</style>
