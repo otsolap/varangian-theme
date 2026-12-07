@@ -1,0 +1,93 @@
+---
+import { Picture, getImage } from 'astro:assets';
+import {
+	astroImageFrame,
+	astroImageWidths,
+	mediaAbsolute,
+	type AstroImageFrame,
+} from '../lib/astro-image';
+
+interface Props {
+	src: string;
+	alt?: string;
+	width: number;
+	height: number;
+	class?: string;
+	frame: AstroImageFrame;
+	priority?: 'high' | 'low';
+}
+
+const {
+	src,
+	alt = '',
+	width,
+	height,
+	class: className,
+	frame,
+	priority,
+} = Astro.props;
+
+const quality = 85;
+const { sizes, cap } = astroImageFrame(frame);
+const widths = astroImageWidths(width, cap);
+const serviceSrc = mediaAbsolute(src, Astro.url.origin);
+const sampleWidth = widths[0] ?? 0;
+const sampleHeight =
+	width > 0 ? Math.max(1, Math.round(sampleWidth * (height / width))) : 0;
+
+async function canTransform(format: 'avif' | 'webp'): Promise<boolean> {
+	if (!sampleWidth) return false;
+	if (!/^https?:\/\//i.test(serviceSrc)) return false;
+
+	try {
+		const result = await getImage({
+			src: serviceSrc,
+			width: sampleWidth,
+			height: sampleHeight,
+			format,
+			quality,
+		});
+		return Boolean(result.src && result.src !== serviceSrc);
+	} catch {
+		return false;
+	}
+}
+
+// The image service returns the original JPEG XL bytes for a WebP or AVIF
+// request. A picture that claims those types would not decode.
+const jpegXl = serviceSrc.split('?')[0].toLowerCase().endsWith('.jxl');
+const usePicture = !jpegXl && (await canTransform('webp'));
+const avif = usePicture && (await canTransform('avif'));
+const loading = priority === 'high' ? 'eager' : 'lazy';
+const decoding = priority === 'high' ? 'sync' : 'async';
+---
+
+{usePicture ? (
+	<Picture
+		src={serviceSrc}
+		alt={alt}
+		width={width}
+		height={height}
+		widths={widths}
+		sizes={sizes}
+		formats={avif ? ['avif'] : ['webp']}
+		fallbackFormat="webp"
+		quality={quality}
+		layout="none"
+		class={className}
+		loading={loading}
+		decoding={decoding}
+		fetchpriority={priority}
+	/>
+) : (
+	<img
+		class={className}
+		src={src}
+		alt={alt}
+		width={width}
+		height={height}
+		loading={loading}
+		decoding={decoding}
+		fetchpriority={priority}
+	/>
+)}

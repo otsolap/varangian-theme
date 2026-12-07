@@ -1,6 +1,7 @@
 ---
+import AstroImage from '../AstroImage.astro';
 import ContentImage from '../ContentImage.astro';
-import { hasRenderableImage } from '../../lib/images';
+import { hasRenderableImage, remoteImageSrc } from '../../lib/images';
 
 interface HeroImage {
 	src: string;
@@ -36,7 +37,11 @@ const {
 } = Astro.props;
 
 const visibleButtons = buttons.filter((button) => button.href);
-const showImage = hasRenderableImage(image?.src);
+const source = image?.src ?? '';
+const remote = remoteImageSrc(source);
+const showImage = hasRenderableImage(source);
+const photoWidth = image?.width ?? (mediaWidth ? 1440 : 720);
+const photoHeight = image?.height ?? 560;
 ---
 
 <div
@@ -51,14 +56,26 @@ const showImage = hasRenderableImage(image?.src);
 >
 	{showImage && (
 		<div class:list={['hero__media', { 'hero__media--full': mediaWidth }]}>
-			<ContentImage
-				class="hero__image"
-				src={image?.src}
-				alt={image?.alt ?? ''}
-				width={image?.width ?? (mediaWidth ? 1440 : 720)}
-				height={image?.height ?? 560}
-				priority
-			/>
+			{remote ? (
+				<AstroImage
+					class="hero__image"
+					src={source}
+					alt={image?.alt ?? ''}
+					width={photoWidth}
+					height={photoHeight}
+					frame={mediaWidth ? 'hero-full' : 'hero-split'}
+					priority="high"
+				/>
+			) : (
+				<ContentImage
+					class="hero__image"
+					src={source}
+					alt={image?.alt ?? ''}
+					width={photoWidth}
+					height={photoHeight}
+					priority
+				/>
+			)}
 		</div>
 	)}
 	<div class="hero__content">
@@ -109,6 +126,12 @@ const showImage = hasRenderableImage(image?.src);
 			max-width: 100%;
 			min-width: 0;
 			border-radius: inherit;
+		}
+
+		.hero__media :global(picture) {
+			display: block;
+			width: 100%;
+			height: 100%;
 		}
 
 		.hero__media :global(.hero__image) {

@@ -1,4 +1,5 @@
 ---
+import AstroImage from '../AstroImage.astro';
 import ContentImage from '../ContentImage.astro';
 import { remoteImageSrc, resolveLocalImage } from '../../lib/images';
 
@@ -21,6 +22,15 @@ const remote = image?.src ? remoteImageSrc(image.src) : undefined;
 const localImage =
 	image?.src && !remote ? resolveLocalImage(image.src) : undefined;
 const showImage = Boolean(remote || localImage);
+const astroPhoto =
+	remote && image?.width && image.height && image.width > 0 && image.height > 0
+		? {
+				src: image.src,
+				alt: image.alt ?? '',
+				width: image.width,
+				height: image.height,
+			}
+		: undefined;
 const displayWidth = image?.width ?? 800;
 const displayHeight =
 	image?.height ??
@@ -34,15 +44,35 @@ const displayHeight =
 		<figure class="image-block__figure">
 			{openLarge ? (
 				<button class="image-block__trigger" type="button" data-image-open>
-					<ContentImage
-						class="image-block__image"
-						src={image?.src}
-						alt={image?.alt ?? ''}
-						width={displayWidth}
-						height={displayHeight}
-						fit="contain"
-					/>
+					{astroPhoto ? (
+						<AstroImage
+							class="image-block__image"
+							src={astroPhoto.src}
+							alt={astroPhoto.alt}
+							width={astroPhoto.width}
+							height={astroPhoto.height}
+							frame="image"
+						/>
+					) : (
+						<ContentImage
+							class="image-block__image"
+							src={image?.src}
+							alt={image?.alt ?? ''}
+							width={displayWidth}
+							height={displayHeight}
+							fit="contain"
+						/>
+					)}
 				</button>
+			) : astroPhoto ? (
+				<AstroImage
+					class="image-block__image"
+					src={astroPhoto.src}
+					alt={astroPhoto.alt}
+					width={astroPhoto.width}
+					height={astroPhoto.height}
+					frame="image"
+				/>
 			) : (
 				<ContentImage
 					class="image-block__image"
@@ -151,6 +181,11 @@ const displayHeight =
 		.image-block__trigger:focus-visible {
 			transform: scale(1.05);
 			opacity: 0.9;
+		}
+
+		.image-block__figure :global(picture) {
+			display: block;
+			width: 100%;
 		}
 
 		.image-block__figure :global(.image-block__image),

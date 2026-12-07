@@ -14,6 +14,8 @@ The package entry is an Astro integration. A site lists `varangianTheme()` in `i
 
 Pictorial images belong to the site, in `src/assets/images/`. Nav SVG icons belong in `src/assets/images/icons/`. JSON may point at `/images/...`. The theme resolves those paths to the site files.
 
+A remote photo is an `http(s)` URL or a path that starts with `/_emdash/`. `Hero`, `TextAndImage`, `Image`, `ImageGallery`, and the article cover draw that photo with `AstroImage`. A site can also import `varangian-theme/components/AstroImage.astro`. The component asks the site image service for AVIF and WebP. It sets `srcset` and `sizes` for the slot. A JPEG XL file stays one `img`. A file the service cannot transform stays one `img`. The large view in `Image` stays one `img`. Repo files under `src/assets/images/` stay on `ContentImage`. A site allows a photo host in the Astro image config when that host is not the site itself.
+
 ## Blocks
 
 Blocks are Astro components at `varangian-theme/components/blocks/`. A page imports the block it renders, such as `varangian-theme/components/blocks/Hero.astro`.
