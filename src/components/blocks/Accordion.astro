@@ -14,6 +14,7 @@ interface Props {
 
 const { id, title, description, accordions = [] } = Astro.props;
 const show = Boolean(title || description || accordions.length);
+const ItemHeading = title ? 'h3' : 'h2';
 ---
 
 {show && (
@@ -34,30 +35,32 @@ const show = Boolean(title || description || accordions.length);
 						]}
 						data-accordion-item
 					>
-						<button
-							class="accordion__trigger"
-							type="button"
-							aria-expanded={item.open ? 'true' : 'false'}
-							data-accordion-toggle
-						>
-							<h4 class="accordion__heading">{item.title}</h4>
-							<svg
-								class:list={[
-									'accordion__icon',
-									item.open ? 'accordion__icon--open' : null,
-								]}
-								viewBox="0 0 24 24"
-								width="1.875rem"
-								height="1.875rem"
-								fill="none"
-								stroke="currentColor"
-								stroke-width="2"
-								aria-hidden="true"
-								data-accordion-icon
+						<ItemHeading class="accordion__heading">
+							<button
+								class="accordion__trigger"
+								type="button"
+								aria-expanded={item.open ? 'true' : 'false'}
+								data-accordion-toggle
 							>
-								<path d="M6 9l6 6 6-6"></path>
-							</svg>
-						</button>
+								{item.title}
+								<svg
+									class:list={[
+										'accordion__icon',
+										item.open ? 'accordion__icon--open' : null,
+									]}
+									viewBox="0 0 24 24"
+									width="1.875rem"
+									height="1.875rem"
+									fill="none"
+									stroke="currentColor"
+									stroke-width="2"
+									aria-hidden="true"
+									data-accordion-icon
+								>
+									<path d="M6 9l6 6 6-6"></path>
+								</svg>
+							</button>
+						</ItemHeading>
 						<div
 							class:list={[
 								'accordion__panel',
@@ -159,19 +162,21 @@ const show = Boolean(title || description || accordions.length);
 			background-color: inherit;
 			width: 100%;
 			border: 0;
-			padding: 0;
+			padding-top: var(--spacing-single);
+			padding-right: 0;
+			padding-bottom: var(--spacing-single);
+			padding-left: var(--spacing-single);
 			color: inherit;
 			cursor: pointer;
 			text-align: left;
 			font: inherit;
+			font-size: 1.25rem;
+			line-height: 1.5;
 		}
 
 		.accordion__heading {
 			color: inherit;
 			font-weight: 700;
-			margin-left: var(--spacing-single);
-			padding-top: var(--spacing-single);
-			padding-bottom: var(--spacing-single);
 			margin-bottom: 0;
 		}
 

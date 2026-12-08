@@ -50,10 +50,11 @@ const items = images.flatMap((image) => {
 });
 
 const show = Boolean(title || items.length);
+const Root = title ? 'section' : 'div';
 ---
 
 {show && (
-	<section class="image-gallery" id={id}>
+	<Root class="image-gallery" id={id}>
 		{title && <h2 class="image-gallery__title">{title}</h2>}
 		{items.length > 0 && (
 			<div class="image-gallery__list">
@@ -82,7 +83,7 @@ const show = Boolean(title || items.length);
 				))}
 			</div>
 		)}
-	</section>
+	</Root>
 )}
 
 <style>

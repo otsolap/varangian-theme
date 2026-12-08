@@ -40,7 +40,7 @@ const displayHeight =
 ---
 
 {showImage && (
-	<section class="image-block" id={id} data-image-block>
+	<div class="image-block" id={id} data-image-block>
 		<figure class="image-block__figure">
 			{openLarge ? (
 				<button class="image-block__trigger" type="button" data-image-open>
@@ -114,7 +114,7 @@ const displayHeight =
 				</button>
 			</dialog>
 		)}
-	</section>
+	</div>
 )}
 
 <script>
@@ -152,6 +152,17 @@ const displayHeight =
 		.image-block {
 			display: flex;
 			justify-content: center;
+			width: 100%;
+			max-width: var(--container-desktop);
+			margin: 0 auto;
+			padding-top: var(--section-space);
+			padding-bottom: var(--section-space);
+			padding-left: var(--spacing-double);
+			padding-right: var(--spacing-double);
+		}
+
+		:global(main) > .image-block:first-child {
+			padding-top: var(--section-space-lg);
 		}
 
 		.image-block__figure {

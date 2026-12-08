@@ -11,7 +11,7 @@ const show = Boolean(title);
 ---
 
 {show && (
-	<section class="quote" id={id}>
+	<div class="quote" id={id}>
 		<figure class="quote__figure">
 			<blockquote class="quote__block">
 				<svg
@@ -39,13 +39,23 @@ const show = Boolean(title);
 				</figcaption>
 			)}
 		</figure>
-	</section>
+	</div>
 )}
 
 <style>
 	@layer varangian {
 		.quote {
+			width: 100%;
 			max-width: var(--container-ipad);
+			margin: 0 auto;
+			padding-top: var(--section-space);
+			padding-bottom: var(--section-space);
+			padding-left: var(--spacing-double);
+			padding-right: var(--spacing-double);
+		}
+
+		:global(main) > .quote:first-child {
+			padding-top: var(--section-space-lg);
 		}
 
 		.quote__figure {
