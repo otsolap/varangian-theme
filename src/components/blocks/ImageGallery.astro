@@ -1,4 +1,5 @@
 ---
+import AstroImage from '../AstroImage.astro';
 import ContentImage from '../ContentImage.astro';
 import { remoteImageSrc, resolveLocalImage } from '../../lib/images';
 
@@ -21,12 +22,17 @@ const items = images.flatMap((image) => {
 	if (!image.src) return [];
 	const remote = remoteImageSrc(image.src);
 	if (remote) {
+		const sized =
+			image.width && image.height && image.width > 0 && image.height > 0
+				? { width: image.width, height: image.height }
+				: undefined;
 		return [
 			{
 				src: image.src,
 				alt: image.alt ?? '',
 				width: image.width,
 				height: image.height,
+				astro: sized,
 			},
 		];
 	}
@@ -38,6 +44,7 @@ const items = images.flatMap((image) => {
 			alt: image.alt ?? '',
 			width: image.width ?? localImage.width,
 			height: image.height ?? localImage.height,
+			astro: undefined,
 		},
 	];
 });
@@ -52,14 +59,25 @@ const show = Boolean(title || items.length);
 			<div class="image-gallery__list">
 				{items.map((item) => (
 					<figure class="image-gallery__item">
-						<ContentImage
-							class="image-gallery__image"
-							src={item.src}
-							alt={item.alt}
-							width={item.width}
-							height={item.height}
-							fit="contain"
-						/>
+						{item.astro ? (
+							<AstroImage
+								class="image-gallery__image"
+								src={item.src}
+								alt={item.alt}
+								width={item.astro.width}
+								height={item.astro.height}
+								frame="gallery"
+							/>
+						) : (
+							<ContentImage
+								class="image-gallery__image"
+								src={item.src}
+								alt={item.alt}
+								width={item.width}
+								height={item.height}
+								fit="contain"
+							/>
+						)}
 					</figure>
 				))}
 			</div>
@@ -93,6 +111,11 @@ const show = Boolean(title || items.length);
 			width: 20rem;
 			max-width: 100%;
 			min-width: 0;
+		}
+
+		.image-gallery__item :global(picture) {
+			display: block;
+			width: 100%;
 		}
 
 		.image-gallery__item :global(.image-gallery__image) {
