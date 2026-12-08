@@ -34,6 +34,33 @@ Three named slots stand in for those three components.
 
 An empty slot keeps the theme component. A passed slot is the site's component for that region. The site layout is the place that passes the slots. `navigation` stays a required prop. The theme components read it when their slot is empty.
 
+## Cookies
+
+`Layout` draws the cookie bar and the cookie dialog after the footer slot. A site that replaces the footer still gets that UI.
+
+The theme does not ship a `/cookies` route. A site page at `/cookies` renders `CookiePage` inside `Layout`. Pass the same props as the site's other pages.
+
+```astro
+---
+import Layout from '../layouts/Layout.astro';
+import CookiePage from 'varangian-theme/components/CookiePage.astro';
+---
+
+<Layout>
+	<CookiePage />
+</Layout>
+```
+
+The theme footer adds an About cookies link to `/cookies` and a Cookie settings button with `data-consent-open`. A replaced footer needs that same link and that same button.
+
+Below `768px`, the cookie bar sits above `[data-mobile-footer]`. A replaced mobile bar that stays fixed needs that attribute.
+
+`VideoEmbed` keeps the player inside `CookieGate` until the visitor allows marketing cookies. A site block can wrap its own content with `varangian-theme/components/CookieGate.astro`. Set `group` to `statistics` or `marketing`. Put a video gate in a frame with `position: relative` and a 16:9 box.
+
+Pass `analyticsId` to `Layout` when the site uses Google Analytics. The measurement id looks like `G-XXXXXXXX`. The tag listens for the consent event and starts only after the visitor allows statistics cookies.
+
+A saved choice fires `varangian:consent` on `document`. The detail is `{ necessary: true, statistics: boolean, marketing: boolean }`. The same event fires on load when a saved choice exists. `document.documentElement.dataset.consentStatistics` and `dataset.consentMarketing` are `"1"` or `"0"`.
+
 ## Offcanvas
 
 `varangian-theme/components/Offcanvas.astro` is a modal panel. It slides in from the right.

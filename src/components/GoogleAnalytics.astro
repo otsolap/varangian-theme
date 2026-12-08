@@ -1,0 +1,6 @@
+<script>
+	import { startGoogleAnalytics } from '../scripts/google-analytics';
+
+	const measurementId = document.documentElement.dataset.analyticsId;
+	if (measurementId) startGoogleAnalytics(measurementId);
+</script>

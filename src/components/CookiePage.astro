@@ -1,0 +1,280 @@
+---
+import { CONSENT_COOKIE } from '../scripts/cookie-consent';
+
+const cookies = [
+	{
+		name: CONSENT_COOKIE,
+		purpose: 'Stores your cookie choice on this browser.',
+		lifetime: 'First-party cookie, 180 days. Necessary. Set after you choose.',
+	},
+	{
+		name: '_ga',
+		purpose: 'Google Analytics uses this cookie to tell visitors apart.',
+		lifetime:
+			'First-party cookie, 2 years. Statistics. Set after you allow statistics cookies.',
+	},
+	{
+		name: '_ga_*',
+		purpose: 'Google Analytics uses this cookie to keep the visit.',
+		lifetime:
+			'First-party cookie, 2 years. Statistics. Set after you allow statistics cookies.',
+	},
+	{
+		name: 'YSC',
+		purpose:
+			'YouTube uses this cookie to check that requests in one visit come from you.',
+		lifetime:
+			'Third-party session cookie. Marketing. Removed when you close the browser.',
+	},
+	{
+		name: 'VISITOR_INFO1_LIVE',
+		purpose:
+			'YouTube uses this cookie for the player. Google is replacing it with __Secure-YNID.',
+		lifetime: 'Third-party cookie, 6 months. Marketing.',
+	},
+	{
+		name: '__Secure-YNID',
+		purpose:
+			'YouTube uses this cookie for the player and to find problems in the service.',
+		lifetime: 'Third-party cookie, 6 months. Marketing.',
+	},
+	{
+		name: 'PREF',
+		purpose:
+			'YouTube uses this cookie for playback choices, such as player size.',
+		lifetime: 'Third-party cookie. Marketing. YouTube sets the lifetime.',
+	},
+];
+
+const moreLinks = [
+	{
+		href: 'https://en.wikipedia.org/wiki/HTTP_cookie',
+		title: 'HTTP cookie',
+	},
+	{
+		href: 'https://policies.google.com/technologies/cookies?hl=en-GB',
+		title: 'How Google uses cookies',
+	},
+	{
+		href: 'https://www.kyberturvallisuuskeskus.fi/fi/toimintamme/saantely-ja-valvonta/evasteet',
+		title: 'Finnish Transport and Communications Agency: cookies',
+	},
+];
+---
+
+<section class="cookie-page">
+	<h1>About cookies</h1>
+	<p>
+		This site uses cookies so the site can work. A cookie can also let another
+		site store data when you allow that.
+	</p>
+	<p>
+		A persistent cookie stays on your device and is still there when you return.
+		A session cookie is removed when you close the browser.
+	</p>
+	<p>
+		The cookie from this site stores only your choice. It does not store your
+		name or your contact details.
+	</p>
+	<p>
+		<button class="button button--secondary" type="button" data-consent-open>
+			Change your cookie settings
+		</button>
+	</p>
+	<h2 id="cookie-table-title">Cookies used on this site</h2>
+	<p>
+		The statistics rows are set only after you allow statistics cookies. The
+		YouTube rows are set only after you allow marketing cookies and a video
+		loads. Those sites can change their cookies. This site does not read them.
+	</p>
+	<div
+		class="cookie-page__scroll"
+		tabindex="0"
+		role="region"
+		aria-labelledby="cookie-table-title"
+	>
+		<table class="cookie-page__table">
+			<caption class="cookie-page__caption">Cookies used on this site</caption>
+			<thead>
+				<tr>
+					<th scope="col">Cookie</th>
+					<th scope="col">Purpose</th>
+					<th scope="col">Type and lifetime</th>
+				</tr>
+			</thead>
+			<tbody>
+				{cookies.map((cookie) => (
+					<tr>
+						<th scope="row">{cookie.name}</th>
+						<td>{cookie.purpose}</td>
+						<td>{cookie.lifetime}</td>
+					</tr>
+				))}
+			</tbody>
+		</table>
+	</div>
+	<h2>More about cookies</h2>
+	<ul>
+		{moreLinks.map((link) => (
+			<li>
+				<a href={link.href}>{link.title}</a>
+			</li>
+		))}
+	</ul>
+</section>
+
+<style>
+	@layer varangian {
+		.cookie-page {
+			display: flex;
+			flex-direction: column;
+			gap: var(--spacing-single);
+			width: 100%;
+			max-width: var(--width-max-article);
+			margin-inline: auto;
+		}
+
+		.cookie-page :where(h1, h2, p, ul) {
+			margin: 0;
+		}
+
+		.cookie-page h2 {
+			margin-top: var(--spacing-single);
+		}
+
+		.cookie-page ul {
+			padding-left: var(--spacing-single);
+		}
+
+		.cookie-page a {
+			color: var(--color-secondary);
+			text-decoration-line: underline;
+			text-underline-offset: 0.2em;
+		}
+
+		.cookie-page__scroll {
+			overflow: auto;
+			max-inline-size: 100%;
+			max-block-size: min(31.25rem, 80vh);
+			container-type: inline-size;
+			overscroll-behavior-inline: contain;
+		}
+
+		.cookie-page__scroll:focus-visible {
+			outline: 0.125rem solid var(--color-secondary);
+			outline-offset: 0.125rem;
+		}
+
+		.cookie-page__caption {
+			position: absolute;
+			width: 0.0625rem;
+			height: 0.0625rem;
+			margin: -0.0625rem;
+			padding: 0;
+			overflow: hidden;
+			clip-path: inset(50%);
+			white-space: nowrap;
+			border: 0;
+		}
+
+		.cookie-page__table {
+			width: 100%;
+			border-collapse: separate;
+			border-spacing: 0;
+			--label-purpose: 'Purpose';
+			--label-lifetime: 'Type and lifetime';
+		}
+
+		.cookie-page__table thead {
+			position: sticky;
+			inset-block-start: 0;
+			z-index: 1;
+		}
+
+		.cookie-page__table tbody th {
+			position: sticky;
+			inset-inline-start: 0;
+			background-color: var(--color-primary-dark);
+		}
+
+		.cookie-page__table th,
+		.cookie-page__table td {
+			padding: var(--spacing-half);
+			text-align: start;
+			vertical-align: top;
+			border-bottom: 0.0625rem solid var(--color-white);
+		}
+
+		.cookie-page__table thead th {
+			background-color: var(--color-primary-dark);
+		}
+
+		.cookie-page .button:focus-visible {
+			outline: 0.125rem solid var(--color-secondary);
+			outline-offset: 0.125rem;
+		}
+
+		/* Narrow table */
+		@container (width < 40rem) {
+			.cookie-page__scroll {
+				max-block-size: none;
+				overflow: visible;
+			}
+
+			.cookie-page__table,
+			.cookie-page__table thead,
+			.cookie-page__table tbody,
+			.cookie-page__table tr,
+			.cookie-page__table th,
+			.cookie-page__table td {
+				display: block;
+			}
+
+			.cookie-page__table thead {
+				display: none;
+			}
+
+			.cookie-page__table tr {
+				margin-bottom: var(--spacing-single);
+				border: 0.0625rem solid var(--color-white);
+			}
+
+			.cookie-page__table tbody th {
+				position: sticky;
+				inset-block-start: 0;
+				inset-inline-start: auto;
+				z-index: 2;
+				background-color: var(--color-primary-dark);
+			}
+
+			.cookie-page__table td:nth-child(2)::before {
+				content: var(--label-purpose) ': ';
+				font-weight: 700;
+			}
+
+			.cookie-page__table td:nth-child(3)::before {
+				content: var(--label-lifetime) ': ';
+				font-weight: 700;
+			}
+		}
+
+		@media (pointer: coarse) {
+			.cookie-page .button {
+				min-block-size: 2.75rem;
+			}
+		}
+
+		@media (forced-colors: active) {
+			.cookie-page__table th,
+			.cookie-page__table td,
+			.cookie-page__table tr {
+				border-color: CanvasText;
+			}
+
+			.cookie-page__table tbody th,
+			.cookie-page__table thead th {
+				background-color: Canvas;
+			}
+		}
+	}
+</style>

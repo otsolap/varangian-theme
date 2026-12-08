@@ -1,0 +1,71 @@
+---
+interface Props {
+	group: 'statistics' | 'marketing';
+}
+
+const { group } = Astro.props;
+const groupLabel = group === 'statistics' ? 'Statistics' : 'Marketing';
+---
+
+<div class="cookie-gate" data-consent-gate={group}>
+	<div class="cookie-gate__notice" data-consent-notice>
+		<p class="cookie-gate__text">
+			To show this content, allow the {groupLabel} cookie group.
+		</p>
+		<button class="button button--secondary" type="button" data-consent-open>
+			Change your cookie settings
+		</button>
+	</div>
+	<template>
+		<slot />
+	</template>
+</div>
+
+<style>
+	@layer varangian {
+		.cookie-gate {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			padding: var(--spacing-single);
+			color: var(--color-black);
+			background-color: var(--color-white);
+		}
+
+		.cookie-gate__notice {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			gap: var(--spacing-single);
+			max-width: 24rem;
+			text-align: center;
+		}
+
+		.cookie-gate__notice[hidden] {
+			display: none;
+		}
+
+		.cookie-gate__text {
+			margin: 0;
+		}
+
+		.cookie-gate .button:focus-visible {
+			outline: 0.125rem solid var(--color-primary);
+			outline-offset: 0.125rem;
+		}
+
+		@media (pointer: coarse) {
+			.cookie-gate .button {
+				min-block-size: 2.75rem;
+			}
+		}
+
+		@media (forced-colors: active) {
+			.cookie-gate {
+				border: 0.0625rem solid CanvasText;
+				background-color: Canvas;
+				color: CanvasText;
+			}
+		}
+	}
+</style>
