@@ -1,7 +1,7 @@
 ---
 import AstroImage from '../AstroImage.astro';
 import ContentImage from '../ContentImage.astro';
-import { hasRenderableImage, remoteImageSrc } from '../../lib/images';
+import { imageView } from '../../lib/images';
 
 interface HeroImage {
 	src: string;
@@ -37,9 +37,7 @@ const {
 } = Astro.props;
 
 const visibleButtons = buttons.filter((button) => button.href);
-const source = image?.src ?? '';
-const remote = remoteImageSrc(source);
-const showImage = hasRenderableImage(source);
+const { source, remote, show: showImage } = imageView(image?.src);
 const photoWidth = image?.width ?? (mediaWidth ? 1440 : 720);
 const photoHeight = image?.height ?? 560;
 ---
@@ -275,7 +273,6 @@ const photoHeight = image?.height ?? 560;
 			}
 
 			.hero__subtitle {
-				font-size: 1.5rem;
 				padding-bottom: var(--spacing-single);
 			}
 		}

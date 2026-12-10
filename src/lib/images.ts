@@ -37,3 +37,17 @@ export function hasRenderableImage(src: string | undefined): boolean {
 	if (remoteImageSrc(src)) return true;
 	return Boolean(resolveLocalImage(src));
 }
+
+/** One lookup for a block image. A missing local file warns once. */
+export function imageView(src: string | undefined): {
+	source: string;
+	remote: string | undefined;
+	show: boolean;
+} {
+	const source = src ?? '';
+	return {
+		source,
+		remote: remoteImageSrc(source),
+		show: hasRenderableImage(source),
+	};
+}

@@ -6,6 +6,7 @@ interface MobileLink {
 	href: string;
 	title: string;
 	icon?: string;
+	isExternal?: boolean;
 }
 
 interface Props {
@@ -30,6 +31,7 @@ const itemCount = primary.length + (extra.length > 0 ? 1 : 0);
 				role="dialog"
 				aria-label="Menu"
 				aria-hidden="true"
+				inert
 			>
 				<ul class="mobile-nav__list">
 					{extra.map((link) => {
@@ -42,6 +44,8 @@ const itemCount = primary.length + (extra.length > 0 ? 1 : 0);
 										{ 'mobile-nav__link--active': current },
 									]}
 									href={link.href}
+									target={link.isExternal ? '_blank' : undefined}
+									rel={link.isExternal ? 'noreferrer' : undefined}
 									aria-current={current ? 'page' : undefined}
 									data-close-menu
 								>
@@ -53,9 +57,10 @@ const itemCount = primary.length + (extra.length > 0 ? 1 : 0);
 				</ul>
 			</div>
 		)}
-		<footer
+		<nav
 			class="mobile-nav"
 			data-mobile-footer
+			aria-label="Mobile"
 			style={`--mobile-nav-count: ${itemCount}`}
 		>
 			<div class="mobile-nav__bar">
@@ -68,6 +73,8 @@ const itemCount = primary.length + (extra.length > 0 ? 1 : 0);
 								{ 'mobile-nav__link--active': current },
 							]}
 							href={link.href}
+							target={link.isExternal ? '_blank' : undefined}
+							rel={link.isExternal ? 'noreferrer' : undefined}
 							aria-current={current ? 'page' : undefined}
 							data-close-menu
 						>
@@ -119,7 +126,7 @@ const itemCount = primary.length + (extra.length > 0 ? 1 : 0);
 					</button>
 				)}
 			</div>
-		</footer>
+		</nav>
 	</>
 )}
 
@@ -140,11 +147,18 @@ const itemCount = primary.length + (extra.length > 0 ? 1 : 0);
 			open = next;
 			sidebar?.classList.toggle('mobile-nav__sidebar--open', open);
 			sidebar?.setAttribute('aria-hidden', String(!open));
+			if (sidebar) sidebar.inert = !open;
 			footer.style.opacity = '1';
 			toggle?.setAttribute('aria-expanded', String(open));
 			if (label) label.textContent = open ? 'Close' : 'Menu';
 			iconOpen?.toggleAttribute('hidden', open);
 			iconClose?.toggleAttribute('hidden', !open);
+			if (open) {
+				const first = sidebar?.querySelector('a');
+				if (first instanceof HTMLElement) first.focus();
+			} else if (toggle instanceof HTMLElement) {
+				toggle.focus();
+			}
 		}
 
 		toggle?.addEventListener('click', () => setOpen(!open));
@@ -262,6 +276,7 @@ const itemCount = primary.length + (extra.length > 0 ? 1 : 0);
 
 		.mobile-nav__sidebar--open {
 			transform: translateX(0);
+			z-index: 40;
 		}
 
 		.mobile-nav__list {
@@ -287,6 +302,13 @@ const itemCount = primary.length + (extra.length > 0 ? 1 : 0);
 			font-size: 1.375rem;
 			width: inherit;
 			height: inherit;
+		}
+
+		.mobile-nav__sidebar-link:hover,
+		.mobile-nav__sidebar-link:focus-visible,
+		.mobile-nav__sidebar-link.mobile-nav__link--active {
+			color: var(--color-secondary-semidark);
+			font-weight: 900;
 		}
 
 		/* Tablet styles */

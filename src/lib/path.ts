@@ -1,5 +1,10 @@
 export function isCurrentPath(pathname: string, href: string): boolean {
-	const normalize = (value: string) =>
-		value === '/' ? '/' : value.replace(/\/+$/, '');
+	if (/^[a-z][a-z\d+.-]*:/i.test(href)) return false;
+
+	const normalize = (value: string) => {
+		const path = value.split(/[?#]/)[0] || '/';
+		return path === '/' ? '/' : path.replace(/\/+$/, '');
+	};
+
 	return normalize(pathname) === normalize(href);
 }

@@ -26,6 +26,56 @@ interface Props {
 
 function formatDate(value?: string) {
 	if (!value) return '';
+
+	const dateOnly = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+	if (dateOnly) {
+		const temporal = (
+			globalThis as {
+				Temporal?: {
+					PlainDate: {
+						from: (input: string) => {
+							toLocaleString: (
+								locale: string,
+								options: Record<string, string>,
+							) => string;
+						};
+					};
+				};
+			}
+		).Temporal;
+
+		if (temporal) {
+			try {
+				return temporal.PlainDate.from(value).toLocaleString('en-US', {
+					day: 'numeric',
+					month: 'long',
+					year: 'numeric',
+				});
+			} catch {
+				return value;
+			}
+		}
+
+		const year = Number(dateOnly[1]);
+		const month = Number(dateOnly[2]);
+		const day = Number(dateOnly[3]);
+		const utc = new Date(Date.UTC(year, month - 1, day));
+		if (
+			utc.getUTCFullYear() !== year ||
+			utc.getUTCMonth() !== month - 1 ||
+			utc.getUTCDate() !== day
+		) {
+			return value;
+		}
+
+		return utc.toLocaleDateString('en-US', {
+			day: 'numeric',
+			month: 'long',
+			year: 'numeric',
+			timeZone: 'UTC',
+		});
+	}
+
 	const parsed = new Date(value);
 	if (Number.isNaN(parsed.getTime())) return value;
 	return parsed.toLocaleDateString('en-US', {
@@ -83,7 +133,7 @@ const showFooter = Boolean(showCategory || formattedDate);
 		<footer class="article-card__footer">
 			{showCategory && category && (
 				<a href={category.href}>
-					<h4 class="article-card__category">{category.title}</h4>
+					<p class="article-card__category">{category.title}</p>
 				</a>
 			)}
 			{formattedDate && <p class="article-card__date">{formattedDate}</p>}
@@ -179,6 +229,8 @@ const showFooter = Boolean(showCategory || formattedDate);
 
 		.article-card__category {
 			margin-top: var(--spacing-single);
+			font-size: 1rem;
+			line-height: var(--heading-card-title-line-height);
 		}
 
 		.article-card__date {

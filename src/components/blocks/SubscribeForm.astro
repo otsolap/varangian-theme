@@ -88,62 +88,72 @@ const {
 
 <script>
 	function initSubscribeForm() {
-		const root = document.querySelector('[data-subscribe]');
-		const form = document.querySelector('[data-subscribe-form]');
-		const success = document.querySelector('[data-subscribe-success]');
-		const error = document.querySelector('[data-subscribe-error]');
-		const errorText = document.querySelector('[data-subscribe-error-text]');
-		const submit = document.querySelector('[data-subscribe-submit]');
+		document.querySelectorAll('[data-subscribe]').forEach((root) => {
+			if (!(root instanceof HTMLElement)) return;
 
-		if (!(root instanceof HTMLElement) || !(form instanceof HTMLFormElement))
-			return;
-		if (form.dataset.ready === 'true') return;
-		form.dataset.ready = 'true';
+			const form = root.querySelector('[data-subscribe-form]');
+			const success = root.querySelector('[data-subscribe-success]');
+			const error = root.querySelector('[data-subscribe-error]');
+			const errorText = root.querySelector('[data-subscribe-error-text]');
+			const submit = root.querySelector('[data-subscribe-submit]');
 
-		function showSuccess() {
-			form.hidden = true;
-			success?.removeAttribute('hidden');
-			error?.setAttribute('hidden', '');
-		}
+			if (!(form instanceof HTMLFormElement)) return;
+			if (form.dataset.ready === 'true') return;
+			form.dataset.ready = 'true';
 
-		function showError(message?: string) {
-			success?.setAttribute('hidden', '');
-			error?.removeAttribute('hidden');
-			if (message && errorText) errorText.textContent = message;
-		}
+			const defaultError = errorText?.textContent ?? '';
 
-		const params = new URLSearchParams(window.location.search);
-		if (params.get('subscribed') === '1') {
-			showSuccess();
-			return;
-		}
-		if (params.get('error') === 'subscribe') {
-			showError();
-		}
-
-		form.addEventListener('submit', async (event) => {
-			event.preventDefault();
-			if (submit instanceof HTMLButtonElement) submit.disabled = true;
-
-			try {
-				const response = await fetch(form.action, {
-					method: 'POST',
-					body: new FormData(form),
-					headers: { Accept: 'application/json' },
-				});
-				const data = await response.json();
-
-				if (data.ok) {
-					showSuccess();
-					return;
-				}
-
-				showError(data.message);
-			} catch {
-				showError();
-			} finally {
-				if (submit instanceof HTMLButtonElement) submit.disabled = false;
+			function showSuccess() {
+				form.hidden = true;
+				success?.removeAttribute('hidden');
+				error?.setAttribute('hidden', '');
+				const url = new URL(window.location.href);
+				url.searchParams.delete('error');
+				url.searchParams.set('subscribed', '1');
+				history.replaceState(null, '', url);
 			}
+
+			function showError(message?: string) {
+				success?.setAttribute('hidden', '');
+				error?.removeAttribute('hidden');
+				if (errorText) errorText.textContent = message || defaultError;
+			}
+
+			const params = new URLSearchParams(window.location.search);
+			if (params.get('subscribed') === '1') {
+				showSuccess();
+				return;
+			}
+			if (params.get('error') === 'subscribe') {
+				showError();
+			}
+
+			form.addEventListener('submit', async (event) => {
+				event.preventDefault();
+				if (submit instanceof HTMLButtonElement) submit.disabled = true;
+
+				try {
+					const response = await fetch(form.action, {
+						method: 'POST',
+						body: new FormData(form),
+						headers: { Accept: 'application/json' },
+					});
+					const data = await response.json();
+
+					if (data.ok) {
+						showSuccess();
+						return;
+					}
+
+					showError(
+						typeof data.message === 'string' ? data.message : undefined,
+					);
+				} catch {
+					showError();
+				} finally {
+					if (submit instanceof HTMLButtonElement) submit.disabled = false;
+				}
+			});
 		});
 	}
 
@@ -245,6 +255,11 @@ const {
 
 		.subscribe-form__status--error {
 			background-color: var(--color-error-dark);
+		}
+
+		.subscribe-form__form[hidden],
+		.subscribe-form__status[hidden] {
+			display: none;
 		}
 
 		/* Tablet styles */

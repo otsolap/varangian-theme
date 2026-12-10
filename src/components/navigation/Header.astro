@@ -5,6 +5,7 @@ import { isCurrentPath } from '../../lib/path';
 interface HeaderLink {
 	href: string;
 	title: string;
+	isExternal?: boolean;
 }
 
 interface CallToAction {
@@ -22,7 +23,7 @@ interface Props {
 const { title, slogan, links = [], callToAction } = Astro.props;
 const path = Astro.url.pathname;
 const menuLinks = callToAction
-	? links.filter((link) => link.href !== callToAction.href)
+	? links.filter((link) => !isCurrentPath(link.href, callToAction.href))
 	: links;
 const hasMenu = menuLinks.length > 0 || Boolean(callToAction);
 const ctaCurrent = callToAction
@@ -71,6 +72,8 @@ const ctaCurrent = callToAction
 									{ 'header__drawer-link--active': current },
 								]}
 								href={link.href}
+								target={link.isExternal ? '_blank' : undefined}
+								rel={link.isExternal ? 'noreferrer' : undefined}
 								aria-current={current ? 'page' : undefined}
 							>
 								{link.title}
@@ -103,6 +106,8 @@ const ctaCurrent = callToAction
 									{ 'header__link--active': current },
 								]}
 								href={link.href}
+								target={link.isExternal ? '_blank' : undefined}
+								rel={link.isExternal ? 'noreferrer' : undefined}
 								aria-current={current ? 'page' : undefined}
 							>
 								{link.title}
@@ -294,17 +299,6 @@ const ctaCurrent = callToAction
 			.header__link--active {
 				color: var(--color-secondary-semidark);
 				font-weight: 900;
-			}
-		}
-
-		/* Desktop styles */
-		@media (width >= 1280px) {
-			.header__title {
-				font-size: 2.5rem;
-			}
-
-			.header__link {
-				font-size: 2rem;
 			}
 		}
 	}

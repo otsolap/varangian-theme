@@ -1,3 +1,11 @@
+function siteHostname(site) {
+	try {
+		return new globalThis.URL(site).hostname;
+	} catch {
+		return '';
+	}
+}
+
 const imagesId = '\0virtual:varangian-theme/images';
 const iconsId = '\0virtual:varangian-theme/icons';
 
@@ -6,8 +14,15 @@ export default function varangianTheme() {
 	return {
 		name: 'varangian-theme',
 		hooks: {
-			'astro:config:setup'({ updateConfig }) {
+			'astro:config:setup'({ config, updateConfig }) {
+				const domains = [];
+				if (config.site) {
+					const hostname = siteHostname(config.site);
+					if (hostname) domains.push(hostname);
+				}
+
 				updateConfig({
+					...(domains.length > 0 ? { image: { domains } } : {}),
 					vite: {
 						ssr: {
 							noExternal: ['varangian-theme'],

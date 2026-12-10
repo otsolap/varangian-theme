@@ -1,7 +1,7 @@
 ---
 import AstroImage from '../AstroImage.astro';
 import ContentImage from '../ContentImage.astro';
-import { hasRenderableImage, remoteImageSrc } from '../../lib/images';
+import { imageView } from '../../lib/images';
 
 interface BlockImage {
 	src: string;
@@ -26,9 +26,7 @@ const paragraphs = Array.isArray(description)
 		? [description]
 		: [];
 const showText = Boolean(title || paragraphs.length);
-const source = image?.src ?? '';
-const remote = remoteImageSrc(source);
-const showImage = hasRenderableImage(source);
+const { source, remote, show: showImage } = imageView(image?.src);
 const photoWidth = image?.width ?? 668;
 const photoHeight = image?.height ?? 500;
 ---

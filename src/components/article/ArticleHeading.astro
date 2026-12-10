@@ -1,7 +1,7 @@
 ---
 import AstroImage from '../AstroImage.astro';
 import ContentImage from '../ContentImage.astro';
-import { hasRenderableImage, remoteImageSrc } from '../../lib/images';
+import { imageView } from '../../lib/images';
 
 interface ArticleImage {
 	src: string;
@@ -30,10 +30,8 @@ interface Props {
 }
 
 const { category, title, description, author, image } = Astro.props;
-const source = image?.src ?? '';
-const remote = remoteImageSrc(source);
-const showAuthorImage = hasRenderableImage(author?.image?.src);
-const showCover = hasRenderableImage(source);
+const { source, remote, show: showCover } = imageView(image?.src);
+const showAuthorImage = imageView(author?.image?.src).show;
 const coverWidth = image?.width ?? 668;
 const coverHeight = image?.height ?? 500;
 const showAuthor = Boolean(
@@ -144,6 +142,7 @@ const show = Boolean(
 		.article-heading__category h4 {
 			margin-bottom: 0;
 			font-size: 1rem;
+			line-height: 1.3;
 		}
 
 		.article-heading__category:hover,
@@ -185,6 +184,7 @@ const show = Boolean(
 		.article-heading__role {
 			margin-bottom: 0;
 			font-size: 0.75rem;
+			line-height: 1.3;
 		}
 
 		.article-heading__avatar {
@@ -233,16 +233,6 @@ const show = Boolean(
 				flex: 0 0 50%;
 				align-items: flex-start;
 				justify-content: center;
-			}
-
-			.article-heading__category h4,
-			.article-heading__role {
-				font-size: 1.25rem;
-			}
-
-			.article-heading__description,
-			.article-heading__name {
-				font-size: 1.5rem;
 			}
 
 			.article-heading__cover {

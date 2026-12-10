@@ -38,16 +38,6 @@
 		font-weight: 600;
 	}
 
-	h4,
-	.h4 {
-		font-size: 1.25rem;
-	}
-
-	h5,
-	.h5 {
-		font-size: 1rem;
-	}
-
 	/* Text elements */
 	body {
 		font-family: var(--font-body);
