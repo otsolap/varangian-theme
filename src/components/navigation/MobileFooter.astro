@@ -1,5 +1,6 @@
 ---
 import NavIcon from './NavIcon.astro';
+import { navigationLabels } from '../../lib/labels';
 import { isCurrentPath } from '../../lib/path';
 
 interface MobileLink {
@@ -11,10 +12,18 @@ interface MobileLink {
 
 interface Props {
 	links?: MobileLink[];
+	menu?: string;
+	close?: string;
+	mobile?: string;
 }
 
 const PRIMARY_PAGES = 3;
-const { links = [] } = Astro.props;
+const {
+	links = [],
+	menu = navigationLabels.menu,
+	close = navigationLabels.close,
+	mobile = navigationLabels.mobile,
+} = Astro.props;
 const path = Astro.url.pathname;
 const primary = links.slice(0, PRIMARY_PAGES);
 const extra = links.slice(PRIMARY_PAGES);
@@ -29,7 +38,7 @@ const itemCount = primary.length + (extra.length > 0 ? 1 : 0);
 				id="mobile-sidebar"
 				data-mobile-sidebar
 				role="dialog"
-				aria-label="Menu"
+				aria-label={menu}
 				aria-hidden="true"
 				inert
 			>
@@ -60,7 +69,9 @@ const itemCount = primary.length + (extra.length > 0 ? 1 : 0);
 		<nav
 			class="mobile-nav"
 			data-mobile-footer
-			aria-label="Mobile"
+			aria-label={mobile}
+			data-closed-label={menu}
+			data-open-label={close}
 			style={`--mobile-nav-count: ${itemCount}`}
 		>
 			<div class="mobile-nav__bar">
@@ -121,7 +132,7 @@ const itemCount = primary.length + (extra.length > 0 ? 1 : 0);
 							</svg>
 						</span>
 						<span class="mobile-nav__label" data-menu-label>
-							Menu
+							{menu}
 						</span>
 					</button>
 				)}
@@ -140,6 +151,8 @@ const itemCount = primary.length + (extra.length > 0 ? 1 : 0);
 		const label = toggle?.querySelector('[data-menu-label]');
 		const iconOpen = toggle?.querySelector('.mobile-nav__icon-open');
 		const iconClose = toggle?.querySelector('.mobile-nav__icon-close');
+		const closedLabel = footer.dataset.closedLabel ?? '';
+		const openLabel = footer.dataset.openLabel ?? '';
 		let lastScrollY = window.scrollY;
 		let open = false;
 
@@ -150,7 +163,7 @@ const itemCount = primary.length + (extra.length > 0 ? 1 : 0);
 			if (sidebar) sidebar.inert = !open;
 			footer.style.opacity = '1';
 			toggle?.setAttribute('aria-expanded', String(open));
-			if (label) label.textContent = open ? 'Close' : 'Menu';
+			if (label) label.textContent = open ? openLabel : closedLabel;
 			iconOpen?.toggleAttribute('hidden', open);
 			iconClose?.toggleAttribute('hidden', !open);
 			if (open) {

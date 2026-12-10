@@ -1,12 +1,17 @@
 ---
 import CookieGate from '../CookieGate.astro';
+import { videoEmbedLabels, type CookieGateLabels } from '../../lib/labels';
 
 interface Props {
 	id?: string;
 	url?: string;
+	labels?: Partial<CookieGateLabels> & {
+		frameTitle?: string;
+	};
 }
 
-const { id, url } = Astro.props;
+const { id, url, labels } = Astro.props;
+const frameTitle = labels?.frameTitle ?? videoEmbedLabels.frameTitle;
 
 function youtubeId(value: string) {
 	const parts = value.split(/(vi\/|v=|\/v\/|youtu\.be\/|\/embed\/|\/shorts\/)/);
@@ -25,9 +30,17 @@ const src = videoId
 {src && (
 	<section class="video-embed" id={id}>
 		<div class="video-embed__frame">
-			<CookieGate group="marketing">
+			<CookieGate
+				group="marketing"
+				labels={{
+					statisticsName: labels?.statisticsName,
+					marketingName: labels?.marketingName,
+					notice: labels?.notice,
+					changeSettings: labels?.changeSettings,
+				}}
+			>
 				<iframe
-					title="YouTube video"
+					title={frameTitle}
 					src={src}
 					width="1280"
 					height="720"

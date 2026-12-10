@@ -1,4 +1,6 @@
 ---
+import { contentsLabels } from '../../lib/labels';
+
 interface Heading {
 	id: string;
 	title: string;
@@ -6,16 +8,17 @@ interface Heading {
 
 interface Props {
 	headings?: Heading[];
+	title?: string;
 }
 
-const { headings = [] } = Astro.props;
+const { headings = [], title = contentsLabels.title } = Astro.props;
 const items = headings.filter((heading) => heading.id && heading.title);
 ---
 
 {items.length > 0 && (
 	<aside class="table-of-contents">
 		<div class="table-of-contents__panel">
-			<h4 class="table-of-contents__title">Table of Contents</h4>
+			<h4 class="table-of-contents__title">{title}</h4>
 			<ul class="table-of-contents__list">
 				{items.map((heading) => (
 					<li class="table-of-contents__item">

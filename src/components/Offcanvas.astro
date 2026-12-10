@@ -1,10 +1,13 @@
 ---
+import { navigationLabels } from '../lib/labels';
+
 interface Props {
 	label: string;
 	id?: string;
+	close?: string;
 }
 
-const { label, id } = Astro.props;
+const { label, id, close = navigationLabels.close } = Astro.props;
 const dialogId = id ?? `offcanvas-${crypto.randomUUID()}`;
 ---
 
@@ -17,7 +20,7 @@ const dialogId = id ?? `offcanvas-${crypto.randomUUID()}`;
 	data-offcanvas
 >
 	<form class="offcanvas__toolbar" method="dialog">
-		<button class="offcanvas__close" type="submit" autofocus aria-label="Close">
+		<button class="offcanvas__close" type="submit" autofocus aria-label={close}>
 			<svg
 				class="offcanvas__close-icon"
 				viewBox="0 0 24 24"

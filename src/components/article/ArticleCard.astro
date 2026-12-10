@@ -1,6 +1,7 @@
 ---
 import ContentImage from '../ContentImage.astro';
 import { hasRenderableImage } from '../../lib/images';
+import { articleCardLabels, fillToken } from '../../lib/labels';
 
 interface CardImage {
 	src: string;
@@ -22,6 +23,8 @@ interface Props {
 	image?: CardImage;
 	category?: CardCategory;
 	hidden?: boolean;
+	readMoreLabel?: string;
+	fallbackTitle?: string;
 }
 
 function formatDate(value?: string) {
@@ -93,21 +96,20 @@ const {
 	image,
 	category,
 	hidden = false,
+	readMoreLabel = articleCardLabels.readMoreLabel,
+	fallbackTitle = articleCardLabels.fallbackTitle,
 } = Astro.props;
 const showImage = hasRenderableImage(image?.src);
 const showCategory = Boolean(category?.href && category?.title);
 const formattedDate = formatDate(date);
 const showFooter = Boolean(showCategory || formattedDate);
+const imageLabel = fillToken(readMoreLabel, '{title}', title ?? fallbackTitle);
 ---
 
 <article class="article-card" data-archive-item hidden={hidden}>
 	{showImage && (
 		<figure class="article-card__figure">
-			<a
-				class="article-card__image-link"
-				href={href}
-				aria-label={`Read more about ${title ?? 'this post'}`}
-			>
+			<a class="article-card__image-link" href={href} aria-label={imageLabel}>
 				<ContentImage
 					class="article-card__image"
 					src={image?.src}

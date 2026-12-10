@@ -2,6 +2,7 @@
 import AstroImage from '../AstroImage.astro';
 import ContentImage from '../ContentImage.astro';
 import { remoteImageSrc, resolveLocalImage } from '../../lib/images';
+import { imageLabels } from '../../lib/labels';
 
 interface BlockImage {
 	src: string;
@@ -15,9 +16,16 @@ interface Props {
 	image?: BlockImage;
 	caption?: string;
 	openLarge?: boolean;
+	closeLabel?: string;
 }
 
-const { id, image, caption, openLarge = false } = Astro.props;
+const {
+	id,
+	image,
+	caption,
+	openLarge = false,
+	closeLabel = imageLabels.closeLabel,
+} = Astro.props;
 const remote = image?.src ? remoteImageSrc(image.src) : undefined;
 const localImage =
 	image?.src && !remote ? resolveLocalImage(image.src) : undefined;
@@ -116,7 +124,7 @@ const astroPhoto =
 					class="image-block__close"
 					type="button"
 					data-image-close
-					aria-label="Close"
+					aria-label={closeLabel}
 				>
 					<span aria-hidden="true">&times;</span>
 				</button>

@@ -1,105 +1,93 @@
 ---
 import { CONSENT_COOKIE } from '../scripts/cookie-consent';
+import { cookiePageText, type CookiePageLabelInput } from '../lib/labels';
+
+interface Props {
+	labels?: CookiePageLabelInput;
+}
+
+const { labels } = Astro.props;
+const text = cookiePageText(labels);
+
+function cssString(value: string) {
+	return JSON.stringify(value);
+}
 
 const cookies = [
 	{
 		name: CONSENT_COOKIE,
-		purpose: 'Stores your cookie choice on this browser.',
-		lifetime: 'First-party cookie, 180 days. Necessary. Set after you choose.',
+		...text.rows[CONSENT_COOKIE],
 	},
 	{
 		name: '_ga',
-		purpose: 'Google Analytics uses this cookie to tell visitors apart.',
-		lifetime:
-			'First-party cookie, 2 years. Statistics. Set after you allow statistics cookies.',
+		...text.rows['_ga'],
 	},
 	{
 		name: '_ga_*',
-		purpose: 'Google Analytics uses this cookie to keep the visit.',
-		lifetime:
-			'First-party cookie, 2 years. Statistics. Set after you allow statistics cookies.',
+		...text.rows['_ga_*'],
 	},
 	{
 		name: 'YSC',
-		purpose:
-			'YouTube uses this cookie to check that requests in one visit come from you.',
-		lifetime:
-			'Third-party session cookie. Marketing. Removed when you close the browser.',
+		...text.rows.YSC,
 	},
 	{
 		name: 'VISITOR_INFO1_LIVE',
-		purpose:
-			'YouTube uses this cookie for the player. Google is replacing it with __Secure-YNID.',
-		lifetime: 'Third-party cookie, 6 months. Marketing.',
+		...text.rows.VISITOR_INFO1_LIVE,
 	},
 	{
 		name: '__Secure-YNID',
-		purpose:
-			'YouTube uses this cookie for the player and to find problems in the service.',
-		lifetime: 'Third-party cookie, 6 months. Marketing.',
+		...text.rows['__Secure-YNID'],
 	},
 	{
 		name: 'PREF',
-		purpose:
-			'YouTube uses this cookie for playback choices, such as player size.',
-		lifetime: 'Third-party cookie. Marketing. YouTube sets the lifetime.',
+		...text.rows.PREF,
 	},
 ];
 
 const moreLinks = [
 	{
 		href: 'https://en.wikipedia.org/wiki/HTTP_cookie',
-		title: 'HTTP cookie',
+		title: text.linkHttp,
 	},
 	{
 		href: 'https://policies.google.com/technologies/cookies?hl=en-GB',
-		title: 'How Google uses cookies',
+		title: text.linkGoogle,
 	},
 	{
 		href: 'https://www.kyberturvallisuuskeskus.fi/fi/toimintamme/saantely-ja-valvonta/evasteet',
-		title: 'Finnish Transport and Communications Agency: cookies',
+		title: text.linkTraficom,
 	},
 ];
 ---
 
 <section class="cookie-page">
-	<h1>About cookies</h1>
-	<p>
-		This site uses cookies so the site can work. A cookie can also let another
-		site store data when you allow that.
-	</p>
-	<p>
-		A persistent cookie stays on your device and is still there when you return.
-		A session cookie is removed when you close the browser.
-	</p>
-	<p>
-		The cookie from this site stores only your choice. It does not store your
-		name or your contact details.
-	</p>
+	<h1>{text.title}</h1>
+	<p>{text.intro}</p>
+	<p>{text.persistent}</p>
+	<p>{text.choice}</p>
 	<p>
 		<button class="button button--secondary" type="button" data-consent-open>
-			Change your cookie settings
+			{text.changeSettings}
 		</button>
 	</p>
-	<h2 id="cookie-table-title">Cookies used on this site</h2>
-	<p>
-		The statistics rows are set only after you allow statistics cookies. The
-		YouTube rows are set only after you allow marketing cookies and a video
-		loads. Those sites can change their cookies. This site does not read them.
-	</p>
+	<h2 id="cookie-table-title">{text.tableTitle}</h2>
+	<p>{text.tableIntro}</p>
 	<div
 		class="cookie-page__scroll"
 		tabindex="0"
 		role="region"
 		aria-labelledby="cookie-table-title"
 	>
-		<table class="cookie-page__table">
-			<caption class="cookie-page__caption">Cookies used on this site</caption>
+		<table
+			class="cookie-page__table"
+			style={`--label-purpose: ${cssString(text.columnPurpose)}; --label-lifetime: ${cssString(text.columnLifetime)};`}
+		>
+			<caption class="cookie-page__caption">{text.tableTitle}</caption>
 			<thead>
 				<tr>
-					<th scope="col">Cookie</th>
-					<th scope="col">Purpose</th>
-					<th scope="col">Type and lifetime</th>
+					<th scope="col">{text.columnCookie}</th>
+					<th scope="col">{text.columnPurpose}</th>
+					<th scope="col">{text.columnLifetime}</th>
 				</tr>
 			</thead>
 			<tbody>
@@ -113,7 +101,7 @@ const moreLinks = [
 			</tbody>
 		</table>
 	</div>
-	<h2>More about cookies</h2>
+	<h2>{text.moreTitle}</h2>
 	<ul>
 		{moreLinks.map((link) => (
 			<li>
@@ -181,8 +169,6 @@ const moreLinks = [
 			width: 100%;
 			border-collapse: separate;
 			border-spacing: 0;
-			--label-purpose: 'Purpose';
-			--label-lifetime: 'Type and lifetime';
 		}
 
 		.cookie-page__table thead {

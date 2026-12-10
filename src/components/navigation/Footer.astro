@@ -1,5 +1,6 @@
 ---
 import NavIcon from './NavIcon.astro';
+import { footerLabels } from '../../lib/labels';
 
 interface FooterLink {
 	href: string;
@@ -21,9 +22,17 @@ interface Props {
 		title?: string;
 		link?: FooterLink;
 	};
+	aboutCookies?: string;
+	cookieSettings?: string;
 }
 
-const { social, brand, subFooter } = Astro.props;
+const {
+	social,
+	brand,
+	subFooter,
+	aboutCookies = footerLabels.aboutCookies,
+	cookieSettings = footerLabels.cookieSettings,
+} = Astro.props;
 const year = new Date().getFullYear();
 const socialLinks = social?.links?.filter((link) => link.href) ?? [];
 const hasSubFooterLead = Boolean(subFooter?.title || subFooter?.link?.href);
@@ -80,11 +89,11 @@ const hasSubFooterLead = Boolean(subFooter?.title || subFooter?.link?.href);
 			)}
 			{hasSubFooterLead && <span class="desktop-only"> &#124;</span>}
 			<a class="footer__legal" href="/cookies">
-				About cookies
+				{aboutCookies}
 			</a>
 			<span class="desktop-only"> &#124;</span>
 			<button class="footer__cookie" type="button" data-consent-open>
-				Cookie settings
+				{cookieSettings}
 			</button>
 		</div>
 	</div>

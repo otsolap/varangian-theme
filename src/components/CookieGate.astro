@@ -1,19 +1,28 @@
 ---
+import {
+	cookieGateLabels,
+	fillToken,
+	withDefaults,
+	type CookieGateLabels,
+} from '../lib/labels';
+
 interface Props {
 	group: 'statistics' | 'marketing';
+	labels?: Partial<CookieGateLabels>;
 }
 
-const { group } = Astro.props;
-const groupLabel = group === 'statistics' ? 'Statistics' : 'Marketing';
+const { group, labels } = Astro.props;
+const text = withDefaults(cookieGateLabels, labels);
+const groupName =
+	group === 'statistics' ? text.statisticsName : text.marketingName;
+const notice = fillToken(text.notice, '{group}', groupName);
 ---
 
 <div class="cookie-gate" data-consent-gate={group}>
 	<div class="cookie-gate__notice" data-consent-notice>
-		<p class="cookie-gate__text">
-			To show this content, allow the {groupLabel} cookie group.
-		</p>
+		<p class="cookie-gate__text">{notice}</p>
 		<button class="button button--secondary" type="button" data-consent-open>
-			Change your cookie settings
+			{text.changeSettings}
 		</button>
 	</div>
 	<template>

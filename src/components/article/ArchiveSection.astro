@@ -1,5 +1,6 @@
 ---
 import ArticleCard from './ArticleCard.astro';
+import { archiveLabels } from '../../lib/labels';
 
 interface ArchiveImage {
 	src: string;
@@ -30,6 +31,11 @@ interface Props {
 	categories?: ArchiveCategory[];
 	pageSize?: number;
 	lead?: boolean;
+	categoriesLabel?: string;
+	emptyLabel?: string;
+	paginationLabel?: string;
+	readMoreLabel?: string;
+	fallbackTitle?: string;
 }
 
 const {
@@ -37,6 +43,11 @@ const {
 	categories = [],
 	pageSize = 12,
 	lead = false,
+	categoriesLabel = archiveLabels.categoriesLabel,
+	emptyLabel = archiveLabels.emptyLabel,
+	paginationLabel = archiveLabels.paginationLabel,
+	readMoreLabel,
+	fallbackTitle,
 } = Astro.props;
 const size = pageSize > 0 ? pageSize : 12;
 const posts = (Array.isArray(items) ? items : []).filter((item) => item.href);
@@ -55,7 +66,7 @@ const pages = Array.from({ length: pageCount }, (_, index) => index + 1);
 	{links.length > 0 && (
 		<header class="archive__header" id="blog-archive-header">
 			<label class="archive__select-label">
-				<span class="sr-only">Categories</span>
+				<span class="sr-only">{categoriesLabel}</span>
 				<select class="archive__select" data-archive-taxonomies>
 					{links.map((link) => (
 						<option value={link.href}>{link.title}</option>
@@ -84,14 +95,16 @@ const pages = Array.from({ length: pageCount }, (_, index) => index + 1);
 					image={item.image}
 					category={item.category}
 					hidden={index >= size}
+					readMoreLabel={readMoreLabel}
+					fallbackTitle={fallbackTitle}
 				/>
 			))
 		) : (
-			<p>No items found</p>
+			<p>{emptyLabel}</p>
 		)}
 	</div>
 	{pageCount > 1 && (
-		<nav class="archive__pages" aria-label="Pagination">
+		<nav class="archive__pages" aria-label={paginationLabel}>
 			{pages.map((page) => (
 				<button
 					class="archive__page"

@@ -1,4 +1,6 @@
 ---
+import { contactFormLabels } from '../../lib/labels';
+
 interface Props {
 	id?: string;
 	title?: string;
@@ -6,6 +8,13 @@ interface Props {
 	successMessage?: string;
 	errorMessage?: string;
 	action?: string;
+	nameLabel?: string;
+	emailLabel?: string;
+	messageLabel?: string;
+	sendLabel?: string;
+	companyLabel?: string;
+	missingMessage?: string;
+	invalidMessage?: string;
 }
 
 const {
@@ -15,6 +24,13 @@ const {
 	successMessage = 'Message sent. I will get back to you soon.',
 	errorMessage = 'The message did not send. Please try again in a moment.',
 	action = '/api/contact',
+	nameLabel = contactFormLabels.nameLabel,
+	emailLabel = contactFormLabels.emailLabel,
+	messageLabel = contactFormLabels.messageLabel,
+	sendLabel = contactFormLabels.sendLabel,
+	companyLabel = contactFormLabels.companyLabel,
+	missingMessage = contactFormLabels.missingMessage,
+	invalidMessage = contactFormLabels.invalidMessage,
 } = Astro.props;
 ---
 
@@ -23,8 +39,8 @@ const {
 	id={id}
 	data-contact
 	data-error-message={errorMessage}
-	data-missing-message="Full name, email, and message are required."
-	data-invalid-message="Check the form fields and try again."
+	data-missing-message={missingMessage}
+	data-invalid-message={invalidMessage}
 >
 	<div class="contact-form__inner">
 		<article class="contact-form__body">
@@ -56,7 +72,7 @@ const {
 				</div>
 				<div class="contact-form__fields">
 					<label class="contact-form__honeypot" aria-hidden="true">
-						Company
+						{companyLabel}
 						<input
 							type="text"
 							name="company"
@@ -65,7 +81,7 @@ const {
 						/>
 					</label>
 					<label class="contact-form__field">
-						<span class="contact-form__label">Full name</span>
+						<span class="contact-form__label">{nameLabel}</span>
 						<input
 							class="contact-form__input"
 							type="text"
@@ -75,7 +91,7 @@ const {
 						/>
 					</label>
 					<label class="contact-form__field">
-						<span class="contact-form__label">Email</span>
+						<span class="contact-form__label">{emailLabel}</span>
 						<input
 							class="contact-form__input"
 							type="email"
@@ -85,7 +101,7 @@ const {
 						/>
 					</label>
 					<label class="contact-form__field">
-						<span class="contact-form__label">Reason for contacting</span>
+						<span class="contact-form__label">{messageLabel}</span>
 						<textarea
 							class="contact-form__textarea"
 							name="message"
@@ -97,7 +113,7 @@ const {
 				</div>
 				<footer class="contact-form__footer">
 					<button class="button button--primary" type="submit">
-						Send
+						{sendLabel}
 					</button>
 				</footer>
 			</form>

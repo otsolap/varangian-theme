@@ -51,9 +51,24 @@ interface Props {
 		title: string;
 	}[];
 	pageSize?: number;
+	categoriesLabel?: string;
+	emptyLabel?: string;
+	paginationLabel?: string;
+	readMoreLabel?: string;
+	fallbackTitle?: string;
 }
 
-const { hero, items = [], categories = [], pageSize = 12 } = Astro.props;
+const {
+	hero,
+	items = [],
+	categories = [],
+	pageSize = 12,
+	categoriesLabel,
+	emptyLabel,
+	paginationLabel,
+	readMoreLabel,
+	fallbackTitle,
+} = Astro.props;
 const showHero = Boolean(
 	hero &&
 	(hero.title || hero.description || hero.image?.src || hero.buttons?.length),
@@ -66,4 +81,9 @@ const showHero = Boolean(
 	categories={categories}
 	pageSize={pageSize}
 	lead={!showHero}
+	categoriesLabel={categoriesLabel}
+	emptyLabel={emptyLabel}
+	paginationLabel={paginationLabel}
+	readMoreLabel={readMoreLabel}
+	fallbackTitle={fallbackTitle}
 />

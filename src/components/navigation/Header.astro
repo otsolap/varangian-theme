@@ -1,5 +1,6 @@
 ---
 import Offcanvas from '../Offcanvas.astro';
+import { navigationLabels } from '../../lib/labels';
 import { isCurrentPath, sameHref } from '../../lib/path';
 
 interface HeaderLink {
@@ -18,9 +19,20 @@ interface Props {
 	slogan?: string;
 	links?: HeaderLink[];
 	callToAction?: CallToAction;
+	menu?: string;
+	close?: string;
+	primary?: string;
 }
 
-const { title, slogan, links = [], callToAction } = Astro.props;
+const {
+	title,
+	slogan,
+	links = [],
+	callToAction,
+	menu = navigationLabels.menu,
+	close = navigationLabels.close,
+	primary = navigationLabels.primary,
+} = Astro.props;
 const path = Astro.url.pathname;
 const menuLinks = callToAction
 	? links.filter((link) => !sameHref(link.href, callToAction.href))
@@ -42,12 +54,12 @@ const ctaCurrent = callToAction
 			{slogan && <p class="header__slogan">{slogan}</p>}
 		</div>
 		{hasMenu && (
-			<Offcanvas label="Menu">
+			<Offcanvas label={menu} close={close}>
 				<button
 					slot="trigger"
 					class="header__toggle"
 					type="button"
-					aria-label="Menu"
+					aria-label={menu}
 				>
 					<svg
 						class="header__toggle-icon"
@@ -62,7 +74,7 @@ const ctaCurrent = callToAction
 						<path d="M4 7h16M4 12h16M4 17h16"></path>
 					</svg>
 				</button>
-				<nav class="header__drawer" aria-label="Primary">
+				<nav class="header__drawer" aria-label={primary}>
 					{menuLinks.map((link) => {
 						const current = isCurrentPath(path, link.href);
 						return (
@@ -94,7 +106,7 @@ const ctaCurrent = callToAction
 		)}
 	</header>
 	{hasMenu && (
-		<nav class="header__nav" aria-label="Primary">
+		<nav class="header__nav" aria-label={primary}>
 			<div class="header__nav-inner">
 				<div class="header__menu">
 					{menuLinks.map((link) => {

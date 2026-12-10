@@ -1,4 +1,6 @@
 ---
+import { subscribeFormLabels } from '../../lib/labels';
+
 interface Props {
 	id?: string;
 	title?: string;
@@ -8,6 +10,8 @@ interface Props {
 	successMessage?: string;
 	errorMessage?: string;
 	action?: string;
+	emailLabel?: string;
+	companyLabel?: string;
 }
 
 const {
@@ -19,6 +23,8 @@ const {
 	successMessage = 'Subscription successful. Please check your email to confirm.',
 	errorMessage = 'Email failed to submit. Please try again in a few moments.',
 	action = '/api/subscribe',
+	emailLabel = subscribeFormLabels.emailLabel,
+	companyLabel = subscribeFormLabels.companyLabel,
 } = Astro.props;
 ---
 
@@ -53,7 +59,7 @@ const {
 				</div>
 				<div class="subscribe-form__fields">
 					<label class="subscribe-form__honeypot" aria-hidden="true">
-						Company
+						{companyLabel}
 						<input
 							type="text"
 							name="company"
@@ -62,7 +68,7 @@ const {
 						/>
 					</label>
 					<label class="subscribe-form__field">
-						<span class="subscribe-form__label">Email</span>
+						<span class="subscribe-form__label">{emailLabel}</span>
 						<input
 							class="subscribe-form__input"
 							type="email"

@@ -1,6 +1,7 @@
 ---
 import ArticleHeading from '../components/article/ArticleHeading.astro';
 import TableOfContents from '../components/article/TableOfContents.astro';
+import { blogPostLabels, fillToken } from '../lib/labels';
 
 interface ArticleImage {
 	src: string;
@@ -28,6 +29,8 @@ interface Props {
 	};
 	image?: ArticleImage;
 	revisionNotice?: string;
+	revisionLabel?: string;
+	contentsTitle?: string;
 	headings?: Heading[];
 }
 
@@ -38,8 +41,13 @@ const {
 	author,
 	image,
 	revisionNotice,
+	revisionLabel = blogPostLabels.revisionLabel,
+	contentsTitle,
 	headings = [],
 } = Astro.props;
+const revisionText = revisionNotice
+	? fillToken(revisionLabel, '{revisionNotice}', revisionNotice)
+	: '';
 ---
 
 <ArticleHeading
@@ -53,14 +61,14 @@ const {
 	<article class="blog-post__body" id="post">
 		{revisionNotice && (
 			<aside class="blog-post__revision">
-				<p>This post was last updated in {revisionNotice}.</p>
+				<p>{revisionText}</p>
 			</aside>
 		)}
 		<div class="blog-post__content">
 			<slot />
 		</div>
 	</article>
-	<TableOfContents headings={headings} />
+	<TableOfContents headings={headings} title={contentsTitle} />
 </div>
 
 <style>

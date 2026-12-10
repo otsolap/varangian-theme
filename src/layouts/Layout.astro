@@ -6,6 +6,7 @@ import Header from '../components/navigation/Header.astro';
 import Footer from '../components/navigation/Footer.astro';
 import MobileFooter from '../components/navigation/MobileFooter.astro';
 import Seo from '../components/Seo.astro';
+import type { LayoutLabels } from '../lib/labels';
 
 interface NavLink {
 	href: string;
@@ -56,6 +57,7 @@ interface Props {
 			};
 		};
 	};
+	labels?: Partial<LayoutLabels>;
 }
 
 const {
@@ -63,6 +65,7 @@ const {
 	favicon = '/favicon.png',
 	analyticsId,
 	navigation,
+	labels,
 	...seo
 } = Astro.props;
 ---
@@ -78,16 +81,48 @@ const {
 	</head>
 	<body>
 		<slot name="header">
-			<Header {...navigation.header} />
+			<Header
+				{...navigation.header}
+				menu={labels?.menu}
+				close={labels?.close}
+				primary={labels?.primary}
+			/>
 		</slot>
 		<slot />
 		<slot name="footer">
-			<Footer {...navigation.footer} />
+			<Footer
+				{...navigation.footer}
+				aboutCookies={labels?.aboutCookies}
+				cookieSettings={labels?.cookieSettings ?? labels?.settings}
+			/>
 		</slot>
-		<CookieConsent />
+		<CookieConsent
+			regionLabel={labels?.regionLabel}
+			bannerTitle={labels?.bannerTitle}
+			summary={labels?.summary}
+			detailsHref={labels?.detailsHref}
+			detailsLabel={labels?.detailsLabel}
+			necessaryOnly={labels?.necessaryOnly}
+			settings={labels?.settings}
+			acceptAll={labels?.acceptAll}
+			closeLabel={labels?.closeLabel}
+			groupsLegend={labels?.groupsLegend}
+			necessaryName={labels?.necessaryName}
+			necessaryDetail={labels?.necessaryDetail}
+			statisticsName={labels?.statisticsName}
+			statisticsDetail={labels?.statisticsDetail}
+			marketingName={labels?.marketingName}
+			marketingDetail={labels?.marketingDetail}
+			save={labels?.save}
+		/>
 		{analyticsId && <GoogleAnalytics />}
 		<slot name="mobile-footer">
-			<MobileFooter links={navigation.header.links} />
+			<MobileFooter
+				links={navigation.header.links}
+				menu={labels?.menu}
+				close={labels?.close}
+				mobile={labels?.mobile}
+			/>
 		</slot>
 	</body>
 </html>

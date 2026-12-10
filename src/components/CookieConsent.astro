@@ -1,21 +1,41 @@
 ---
-const consentSummary =
-	'This site uses necessary cookies to work. Statistics and marketing cookies are optional. You can change this choice later.';
-const consentMoreLabel = 'Read more about the cookies we use.';
+import { cookieConsentLabels, type CookieConsentLabels } from '../lib/labels';
+
+type Props = Partial<CookieConsentLabels>;
+
+const {
+	regionLabel = cookieConsentLabels.regionLabel,
+	bannerTitle = cookieConsentLabels.bannerTitle,
+	summary = cookieConsentLabels.summary,
+	detailsHref = cookieConsentLabels.detailsHref,
+	detailsLabel = cookieConsentLabels.detailsLabel,
+	necessaryOnly = cookieConsentLabels.necessaryOnly,
+	settings = cookieConsentLabels.settings,
+	acceptAll = cookieConsentLabels.acceptAll,
+	closeLabel = cookieConsentLabels.closeLabel,
+	groupsLegend = cookieConsentLabels.groupsLegend,
+	necessaryName = cookieConsentLabels.necessaryName,
+	necessaryDetail = cookieConsentLabels.necessaryDetail,
+	statisticsName = cookieConsentLabels.statisticsName,
+	statisticsDetail = cookieConsentLabels.statisticsDetail,
+	marketingName = cookieConsentLabels.marketingName,
+	marketingDetail = cookieConsentLabels.marketingDetail,
+	save = cookieConsentLabels.save,
+} = Astro.props;
 ---
 
 <div
 	class="cookie-banner"
 	role="region"
-	aria-label="Cookies"
+	aria-label={regionLabel}
 	data-cookie-banner
 	hidden
 >
 	<div class="cookie-banner__copy">
-		<p class="cookie-banner__title">This site uses cookies</p>
+		<p class="cookie-banner__title">{bannerTitle}</p>
 		<p class="cookie-banner__text" id="cookie-banner-text">
-			{consentSummary}
-			<a href="/cookies">{consentMoreLabel}</a>
+			{summary}
+			<a href={detailsHref}>{detailsLabel}</a>
 		</p>
 	</div>
 	<div class="cookie-banner__actions">
@@ -25,17 +45,17 @@ const consentMoreLabel = 'Read more about the cookies we use.';
 			data-consent-choice="reject"
 			aria-describedby="cookie-banner-text"
 		>
-			Necessary only
+			{necessaryOnly}
 		</button>
 		<button class="button button--tertiary" type="button" data-consent-open>
-			Cookie settings
+			{settings}
 		</button>
 		<button
 			class="button button--secondary"
 			type="button"
 			data-consent-choice="accept"
 		>
-			Accept all
+			{acceptAll}
 		</button>
 	</div>
 </div>
@@ -49,28 +69,26 @@ const consentMoreLabel = 'Read more about the cookies we use.';
 	<form class="cookie-consent__form" method="dialog">
 		<div class="cookie-consent__head">
 			<h1 class="cookie-consent__title" id="cookie-consent-title">
-				Cookie settings
+				{settings}
 			</h1>
 			<button
 				class="cookie-consent__close"
 				type="submit"
 				value="dismiss"
-				aria-label="Close"
+				aria-label={closeLabel}
 			>
 				<span aria-hidden="true">&times;</span>
 			</button>
 		</div>
 		<p class="cookie-consent__intro" id="cookie-consent-intro">
-			{consentSummary}
-			<a href="/cookies">{consentMoreLabel}</a>
+			{summary}
+			<a href={detailsHref}>{detailsLabel}</a>
 		</p>
 		<fieldset class="cookie-consent__groups">
-			<legend class="cookie-consent__legend">Cookie groups</legend>
+			<legend class="cookie-consent__legend">{groupsLegend}</legend>
 			<div class="cookie-consent__group">
-				<p class="cookie-consent__name">Necessary</p>
-				<p class="cookie-consent__detail">
-					Needed for the site to work. Always on.
-				</p>
+				<p class="cookie-consent__name">{necessaryName}</p>
+				<p class="cookie-consent__detail">{necessaryDetail}</p>
 			</div>
 			<div class="cookie-consent__group">
 				<label class="cookie-consent__choice" for="cookie-consent-statistics">
@@ -81,10 +99,10 @@ const consentMoreLabel = 'Read more about the cookies we use.';
 						data-consent-statistics
 						aria-describedby="cookie-consent-statistics-help"
 					/>
-					<span>Statistics</span>
+					<span>{statisticsName}</span>
 				</label>
 				<p class="cookie-consent__detail" id="cookie-consent-statistics-help">
-					Counts how this site is used.
+					{statisticsDetail}
 				</p>
 			</div>
 			<div class="cookie-consent__group">
@@ -96,10 +114,10 @@ const consentMoreLabel = 'Read more about the cookies we use.';
 						data-consent-marketing
 						aria-describedby="cookie-consent-marketing-help"
 					/>
-					<span>Marketing</span>
+					<span>{marketingName}</span>
 				</label>
 				<p class="cookie-consent__detail" id="cookie-consent-marketing-help">
-					Shows content from other sites. Those sites can set their own cookies.
+					{marketingDetail}
 				</p>
 			</div>
 		</fieldset>
@@ -111,13 +129,13 @@ const consentMoreLabel = 'Read more about the cookies we use.';
 				autofocus
 				aria-describedby="cookie-consent-intro"
 			>
-				Necessary only
+				{necessaryOnly}
 			</button>
 			<button class="button button--secondary" type="submit" value="accept">
-				Accept all
+				{acceptAll}
 			</button>
 			<button class="button button--tertiary" type="submit" value="save">
-				Save
+				{save}
 			</button>
 		</div>
 	</form>
