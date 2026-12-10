@@ -143,6 +143,10 @@ const showFooter = Boolean(showCategory || formattedDate);
 
 <style>
 	@layer varangian {
+		.article-card[hidden] {
+			display: none;
+		}
+
 		.article-card {
 			display: flex;
 			flex-direction: column;

@@ -103,6 +103,18 @@ const {
 
 			const defaultError = errorText?.textContent ?? '';
 
+			function ownsFlag() {
+				const hash = window.location.hash.replace(/^#/, '');
+				let id;
+				try {
+					id = decodeURIComponent(hash);
+				} catch {
+					id = hash;
+				}
+				if (id) return root.id === id;
+				return document.querySelectorAll('[data-subscribe]').length === 1;
+			}
+
 			function showSuccess() {
 				form.hidden = true;
 				success?.removeAttribute('hidden');
@@ -110,6 +122,7 @@ const {
 				const url = new URL(window.location.href);
 				url.searchParams.delete('error');
 				url.searchParams.set('subscribed', '1');
+				if (root.id) url.hash = root.id;
 				history.replaceState(null, '', url);
 			}
 
@@ -117,15 +130,6 @@ const {
 				success?.setAttribute('hidden', '');
 				error?.removeAttribute('hidden');
 				if (errorText) errorText.textContent = message || defaultError;
-			}
-
-			const params = new URLSearchParams(window.location.search);
-			if (params.get('subscribed') === '1') {
-				showSuccess();
-				return;
-			}
-			if (params.get('error') === 'subscribe') {
-				showError();
 			}
 
 			form.addEventListener('submit', async (event) => {
@@ -154,6 +158,14 @@ const {
 					if (submit instanceof HTMLButtonElement) submit.disabled = false;
 				}
 			});
+
+			const params = new URLSearchParams(window.location.search);
+			if (!ownsFlag()) return;
+			if (params.get('subscribed') === '1') {
+				showSuccess();
+				return;
+			}
+			if (params.get('error') === 'subscribe') showError();
 		});
 	}
 

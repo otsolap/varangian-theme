@@ -1,5 +1,6 @@
 ---
 interface Props {
+	id?: string;
 	title?: string;
 	description?: string;
 	successMessage?: string;
@@ -8,6 +9,7 @@ interface Props {
 }
 
 const {
+	id = 'contact',
 	title,
 	description,
 	successMessage = 'Message sent. I will get back to you soon.',
@@ -18,7 +20,7 @@ const {
 
 <section
 	class="contact-form"
-	id="contact"
+	id={id}
 	data-contact
 	data-error-message={errorMessage}
 	data-missing-message="Full name, email, and message are required."
@@ -116,7 +118,18 @@ const {
 			const errorText = root.querySelector('[data-contact-error-text]');
 			if (!(form instanceof HTMLFormElement)) return;
 
+			const hash = window.location.hash.replace(/^#/, '');
+			let flagId;
+			try {
+				flagId = decodeURIComponent(hash);
+			} catch {
+				flagId = hash;
+			}
+			const ownsFlag = flagId
+				? root.id === flagId
+				: document.querySelectorAll('[data-contact]').length === 1;
 			const params = new URLSearchParams(window.location.search);
+			if (!ownsFlag) return;
 			if (params.get('sent') === '1') {
 				form.hidden = true;
 				success?.removeAttribute('hidden');

@@ -32,10 +32,10 @@
 		--button-primary-hover-bg: var(--color-secondary);
 		--button-secondary-bg: var(--color-tertiary-dark);
 		--button-secondary-color: var(--color-white);
-		--button-secondary-hover-bg: var(--color-tertiary);
+		--button-secondary-hover-bg: var(--color-tertiary-light);
 
 		/* Success Colors */
-		--color-success-dark: #388e3c;
+		--color-success-dark: #1b5e20;
 		--color-success: #4caf50;
 		--color-success-light: #81c784;
 

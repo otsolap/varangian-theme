@@ -1,6 +1,6 @@
 ---
 import Offcanvas from '../Offcanvas.astro';
-import { isCurrentPath } from '../../lib/path';
+import { isCurrentPath, sameHref } from '../../lib/path';
 
 interface HeaderLink {
 	href: string;
@@ -23,7 +23,7 @@ interface Props {
 const { title, slogan, links = [], callToAction } = Astro.props;
 const path = Astro.url.pathname;
 const menuLinks = callToAction
-	? links.filter((link) => !isCurrentPath(link.href, callToAction.href))
+	? links.filter((link) => !sameHref(link.href, callToAction.href))
 	: links;
 const hasMenu = menuLinks.length > 0 || Boolean(callToAction);
 const ctaCurrent = callToAction

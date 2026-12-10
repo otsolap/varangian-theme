@@ -22,18 +22,19 @@ const items = images.flatMap((image) => {
 	if (!image.src) return [];
 	const remote = remoteImageSrc(image.src);
 	if (remote) {
-		const width = image.width && image.width > 0 ? image.width : 960;
-		const height =
-			image.height && image.height > 0
-				? image.height
-				: Math.round((width * 2) / 3);
+		const givenWidth = image.width && image.width > 0 ? image.width : undefined;
+		const givenHeight =
+			image.height && image.height > 0 ? image.height : undefined;
+		const width = givenWidth ?? 960;
+		const height = givenHeight ?? Math.round((width * 2) / 3);
+		const fit = !givenWidth || !givenHeight ? ('inside' as const) : undefined;
 		return [
 			{
 				src: image.src,
 				alt: image.alt ?? '',
 				width,
 				height,
-				astro: { width, height },
+				astro: { width, height, fit },
 			},
 		];
 	}
@@ -69,6 +70,7 @@ const Root = title ? 'section' : 'div';
 								width={item.astro.width}
 								height={item.astro.height}
 								frame="gallery"
+								fit={item.astro.fit}
 							/>
 						) : (
 							<ContentImage

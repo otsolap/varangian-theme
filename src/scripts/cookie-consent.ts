@@ -80,7 +80,8 @@ function showGate(gate: HTMLElement) {
 	if (!(template instanceof HTMLTemplateElement)) return;
 	const notice = gateNotice(gate);
 	if (notice) notice.hidden = true;
-	for (const node of template.content.cloneNode(true).childNodes) {
+	const fragment = template.content.cloneNode(true);
+	for (const node of [...fragment.childNodes]) {
 		if (!(node instanceof HTMLElement)) continue;
 		node.dataset.consentShown = '';
 		gate.append(node);
