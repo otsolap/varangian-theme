@@ -1,6 +1,6 @@
 {
 	"name": "varangian-theme",
-	"version": "0.0.24",
+	"version": "0.0.25",
 	"packageManager": "pnpm@11.9.0",
 	"private": false,
 	"license": "MIT",
