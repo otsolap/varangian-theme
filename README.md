@@ -26,13 +26,16 @@ Blocks are Astro components at `varangian-theme/components/blocks/`. A page impo
 
 `varangian-theme/layouts/Layout.astro` is the page shell. It draws the theme header, footer, and mobile footer around the default slot. The default slot is the page content.
 
-Three named slots stand in for those three components.
+Four named slots stand in for those regions.
 
 | Slot            | Theme component when the slot is empty |
 | --------------- | -------------------------------------- |
+| `head`          | `Seo`                                  |
 | `header`        | `Header`                               |
 | `footer`        | `Footer`                               |
 | `mobile-footer` | `MobileFooter`                         |
+
+The `head` slot replaces the SEO tags. Charset, viewport, the favicon link, and the generator tag stay outside that slot.
 
 An empty slot keeps the theme component. A passed slot is the site's component for that region. The site layout is the place that passes the slots. `navigation` stays a required prop. The theme components read it when their slot is empty.
 

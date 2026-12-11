@@ -77,7 +77,9 @@ const {
 		<meta name="viewport" content="width=device-width" />
 		<link rel="icon" type="image/png" href={favicon} />
 		<meta name="generator" content={Astro.generator} />
-		<Seo {...seo} />
+		<slot name="head">
+			<Seo {...seo} />
+		</slot>
 	</head>
 	<body>
 		<slot name="header">
