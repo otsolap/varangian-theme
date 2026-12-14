@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vitest';
 import {
 	astroImageFrame,
 	astroImageWidths,
 	mediaAbsolute,
 	type AstroImageFrame,
-} from '../src/lib/astro-image.ts';
+} from '../src/lib/astro-image';
 
 const frames: Record<AstroImageFrame, { sizes: string; cap: number }> = {
 	'hero-full': {

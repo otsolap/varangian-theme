@@ -112,9 +112,9 @@ export default {
 
 ## Tests
 
-The package keeps tests in `tests/`. They use Node's built-in test runner. `pnpm test` runs them.
+The package keeps tests in `tests/`. They use Vitest in Node. `pnpm test` runs them.
 
-The tests cover path matching, image width steps, the consent cookie, and the integration hook. They do not render components.
+The tests cover path matching, image width steps, image lookup, labels, the consent cookie, and the integration hook. They do not render components.
 
 ## Rights
 

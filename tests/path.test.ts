@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import test from 'node:test';
-import { isCurrentPath, sameHref } from '../src/lib/path.ts';
+import { test } from 'vitest';
+import { isCurrentPath, sameHref } from '../src/lib/path';
 
 test('an absolute href is not the current page', () => {
 	assert.equal(isCurrentPath('/contact', 'https://example.com/contact'), false);

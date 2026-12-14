@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vitest';
 import {
 	CONSENT_COOKIE,
 	consentChoice,
 	consentCookieValue,
-} from '../src/scripts/cookie-consent.ts';
+} from '../src/scripts/cookie-consent';
 
 const valid = `${CONSENT_COOKIE}=necessary=1,statistics=1,marketing=0`;
 
