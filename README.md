@@ -65,18 +65,7 @@ An empty header, footer, or mobile footer slot keeps the theme component. A pass
 
 `Layout` draws the cookie bar and the cookie dialog after the footer slot. A site that replaces the footer still gets that UI.
 
-The theme does not ship a `/cookies` route. A site page at `/cookies` renders `CookiePage` inside `Layout`. Pass `Seo` in the `head` slot on that page too.
-
-```astro
----
-import Layout from '../layouts/Layout.astro';
-import CookiePage from 'varangian-theme/components/CookiePage.astro';
----
-
-<Layout>
-	<CookiePage />
-</Layout>
-```
+The site owns the page at `/cookies`. That page names the cookies the site uses. The theme ships no cookie list and no `/cookies` route.
 
 The theme footer adds an About cookies link to `/cookies` and a Cookie settings button with `data-consent-open`. A replaced footer needs that same link and that same button.
 
