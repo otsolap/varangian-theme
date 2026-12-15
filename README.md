@@ -26,35 +26,46 @@ Blocks are Astro components at `varangian-theme/components/blocks/`. A page impo
 
 `varangian-theme/layouts/Layout.astro` is the page shell. It draws the theme header, footer, and mobile footer around the default slot. The default slot is the page content.
 
-Four named slots stand in for those regions.
+The layout has five named slots.
 
 | Slot            | Theme component when the slot is empty |
 | --------------- | -------------------------------------- |
-| `head`          | `Seo`                                  |
+| `head`          | none                                   |
+| `head-extra`    | none                                   |
 | `header`        | `Header`                               |
 | `footer`        | `Footer`                               |
 | `mobile-footer` | `MobileFooter`                         |
 
-The `head` slot replaces the SEO tags. Charset, viewport, the favicon link, and the generator tag stay outside that slot.
+Charset, viewport, the generator tag, and the favicon link stay in `Layout`. The favicon uses the `favicon` prop. The default path is `/favicon.png`.
 
-An empty slot keeps the theme component. A passed slot is the site's component for that region. The site layout is the place that passes the slots. `navigation` stays a required prop. The theme components read it when their slot is empty.
+The `head` slot stays empty until the site fills it. Render `Seo` in that slot. `Seo` takes `pageTitle`, `robots`, and `siteName`. Description, canonical URL, locale, image fields, `twitterSite`, `jsonLd`, and `sitemapHref` stay on `Seo`.
+
+`head-extra` prints after `head`. Use it for a verification meta tag, a font preload, or another tag. The theme prints that markup unchanged. A script in `head-extra` runs when the browser parses it. Run a statistics script from the `varangian:consent` event.
+
+```astro
+---
+import Layout from 'varangian-theme/layouts/Layout.astro';
+import Seo from 'varangian-theme/components/Seo.astro';
+---
+
+<Layout navigation={navigation}>
+	<Seo
+		slot="head"
+		pageTitle="Page title"
+		robots="index, follow"
+		siteName="Site name"
+	/>
+	<meta slot="head-extra" name="google-site-verification" content="token" />
+</Layout>
+```
+
+An empty header, footer, or mobile footer slot keeps the theme component. A passed slot is the site's component for that region. The site layout is the place that passes the slots. `navigation` stays a required prop. The theme components read it when their slot is empty.
 
 ## Cookies
 
 `Layout` draws the cookie bar and the cookie dialog after the footer slot. A site that replaces the footer still gets that UI.
 
-The theme does not ship a `/cookies` route. A site page at `/cookies` renders `CookiePage` inside `Layout`. Pass the same props as the site's other pages.
-
-```astro
----
-import Layout from '../layouts/Layout.astro';
-import CookiePage from 'varangian-theme/components/CookiePage.astro';
----
-
-<Layout>
-	<CookiePage />
-</Layout>
-```
+The site owns the page at `/cookies`. That page names the cookies the site uses. The theme ships no cookie list and no `/cookies` route.
 
 The theme footer adds an About cookies link to `/cookies` and a Cookie settings button with `data-consent-open`. A replaced footer needs that same link and that same button.
 
@@ -62,7 +73,7 @@ Below `768px`, the cookie bar sits above `[data-mobile-footer]`. A replaced mobi
 
 `VideoEmbed` keeps the player inside `CookieGate` until the visitor allows marketing cookies. A site block can wrap its own content with `varangian-theme/components/CookieGate.astro`. Set `group` to `statistics` or `marketing`. Put a video gate in a frame with `position: relative` and a 16:9 box.
 
-Pass `analyticsId` to `Layout` when the site uses Google Analytics. The measurement id looks like `G-XXXXXXXX`. The tag listens for the consent event and starts only after the visitor allows statistics cookies.
+Pass `analyticsId` to `Layout` when the site uses Google Analytics. The measurement id looks like `G-XXXXXXXX`. The tag loads only after the visitor allows statistics cookies. It sets consent to denied, sends the page view, and then grants `analytics_storage`. Ad consent follows the marketing choice. A later refusal of statistics reloads the page. An invalid id does nothing.
 
 A saved choice fires `varangian:consent` on `document`. The detail is `{ necessary: true, statistics: boolean, marketing: boolean }`. The same event fires on load when a saved choice exists. `document.documentElement.dataset.consentStatistics` and `dataset.consentMarketing` are `"1"` or `"0"`.
 

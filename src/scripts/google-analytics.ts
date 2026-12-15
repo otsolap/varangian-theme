@@ -1,15 +1,11 @@
+import { measurementId } from '../lib/head';
 import { CONSENT_EVENT, type ConsentChoice } from './cookie-consent';
-
-// gtag.js reads an Arguments object from the queue. An array is not that object.
-type GtagArguments = IArguments;
 
 declare global {
 	interface Window {
-		dataLayer?: GtagArguments[];
+		dataLayer?: IArguments[];
 	}
 }
-
-const MEASUREMENT_ID = /^G-[A-Za-z0-9]+$/;
 
 let listening = false;
 let loaded = false;
@@ -31,68 +27,71 @@ function isChoice(value: unknown): value is ConsentChoice {
 	);
 }
 
+function isFlag(value: string | undefined): value is '0' | '1' {
+	return value === '0' || value === '1';
+}
+
 function choiceFromDataset(): ConsentChoice | null {
 	const root = document.documentElement.dataset;
+	const statistics = root.consentStatistics;
+	const marketing = root.consentMarketing;
 	if (root.consentNecessary !== '1') return null;
-	if (root.consentStatistics !== '0' && root.consentStatistics !== '1')
-		return null;
-	if (root.consentMarketing !== '0' && root.consentMarketing !== '1')
-		return null;
+	if (!isFlag(statistics) || !isFlag(marketing)) return null;
 	return {
 		necessary: true,
-		statistics: root.consentStatistics === '1',
-		marketing: root.consentMarketing === '1',
+		statistics: statistics === '1',
+		marketing: marketing === '1',
 	};
 }
 
-function consentUpdate(choice: ConsentChoice) {
-	const marketing = choice.marketing ? 'granted' : 'denied';
-	gtag('consent', 'update', {
-		analytics_storage: 'granted',
-		ad_storage: marketing,
-		ad_user_data: marketing,
-		ad_personalization: marketing,
-	});
+function consentValue(allowed: boolean) {
+	return allowed ? 'granted' : 'denied';
 }
 
-function loadAnalytics(measurementId: string, choice: ConsentChoice) {
-	window.dataLayer = window.dataLayer ?? [];
+function consentState(statistics: boolean, marketing: boolean) {
+	const marketingState = consentValue(marketing);
+	return {
+		analytics_storage: consentValue(statistics),
+		ad_storage: marketingState,
+		ad_user_data: marketingState,
+		ad_personalization: marketingState,
+	};
+}
+
+function loadAnalytics(id: string) {
+	if (loaded) return;
 	const script = document.createElement('script');
 	script.async = true;
-	script.src = `https://www.googletagmanager.com/gtag/js?id=${measurementId}`;
+	script.src = `https://www.googletagmanager.com/gtag/js?id=${id}`;
 	document.head.append(script);
 	loaded = true;
-	gtag('consent', 'default', {
-		analytics_storage: 'denied',
-		ad_storage: 'denied',
-		ad_user_data: 'denied',
-		ad_personalization: 'denied',
-	});
-	consentUpdate(choice);
+	gtag('consent', 'default', consentState(false, false));
 	gtag('js', new Date());
-	gtag('config', measurementId);
+	gtag('config', id);
 }
 
-function onChoice(measurementId: string, choice: ConsentChoice) {
-	if (!choice.statistics) {
-		// The tag stays in the page until a new load. Leave it unloaded when
-		// statistics was never allowed.
-		if (loaded) window.location.reload();
+function updateConsent(choice: ConsentChoice) {
+	gtag('consent', 'update', consentState(choice.statistics, choice.marketing));
+}
+
+function onChoice(id: string, choice: ConsentChoice) {
+	// A statistics refusal reloads the page so the loaded tag stops.
+	if (loaded && !choice.statistics) {
+		window.location.reload();
 		return;
 	}
-	if (!loaded) loadAnalytics(measurementId, choice);
-	else consentUpdate(choice);
+	if (choice.statistics) loadAnalytics(id);
+	updateConsent(choice);
 }
 
-export function startGoogleAnalytics(measurementId: string) {
-	if (!MEASUREMENT_ID.test(measurementId)) return;
-	if (!listening) {
-		listening = true;
-		document.addEventListener(CONSENT_EVENT, (event) => {
-			if (!(event instanceof CustomEvent) || !isChoice(event.detail)) return;
-			onChoice(measurementId, event.detail);
-		});
-	}
+export function startGoogleAnalytics(value: string) {
+	const id = measurementId(value);
+	if (!id || listening) return;
+	listening = true;
+	document.addEventListener(CONSENT_EVENT, (event) => {
+		if (!(event instanceof CustomEvent) || !isChoice(event.detail)) return;
+		onChoice(id, event.detail);
+	});
 	const saved = choiceFromDataset();
-	if (saved) onChoice(measurementId, saved);
+	if (saved) onChoice(id, saved);
 }
