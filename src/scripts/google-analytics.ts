@@ -1,3 +1,4 @@
+import { measurementId as validMeasurementId } from '../lib/head';
 import { CONSENT_EVENT, type ConsentChoice } from './cookie-consent';
 
 // gtag.js reads an Arguments object from the queue. An array is not that object.
@@ -8,8 +9,6 @@ declare global {
 		dataLayer?: GtagArguments[];
 	}
 }
-
-const MEASUREMENT_ID = /^G-[A-Za-z0-9]+$/;
 
 let listening = false;
 let loaded = false;
@@ -45,21 +44,11 @@ function choiceFromDataset(): ConsentChoice | null {
 	};
 }
 
-function consentUpdate(choice: ConsentChoice) {
-	const marketing = choice.marketing ? 'granted' : 'denied';
-	gtag('consent', 'update', {
-		analytics_storage: 'granted',
-		ad_storage: marketing,
-		ad_user_data: marketing,
-		ad_personalization: marketing,
-	});
-}
-
-function loadAnalytics(measurementId: string, choice: ConsentChoice) {
-	window.dataLayer = window.dataLayer ?? [];
+function loadAnalytics(id: string) {
+	if (loaded) return;
 	const script = document.createElement('script');
 	script.async = true;
-	script.src = `https://www.googletagmanager.com/gtag/js?id=${measurementId}`;
+	script.src = `https://www.googletagmanager.com/gtag/js?id=${id}`;
 	document.head.append(script);
 	loaded = true;
 	gtag('consent', 'default', {
@@ -68,31 +57,39 @@ function loadAnalytics(measurementId: string, choice: ConsentChoice) {
 		ad_user_data: 'denied',
 		ad_personalization: 'denied',
 	});
-	consentUpdate(choice);
 	gtag('js', new Date());
-	gtag('config', measurementId);
+	gtag('config', id);
 }
 
-function onChoice(measurementId: string, choice: ConsentChoice) {
-	if (!choice.statistics) {
-		// The tag stays in the page until a new load. Leave it unloaded when
-		// statistics was never allowed.
-		if (loaded) window.location.reload();
+function consentUpdate(id: string, choice: ConsentChoice) {
+	if (choice.statistics) loadAnalytics(id);
+	const marketing = choice.marketing ? 'granted' : 'denied';
+	gtag('consent', 'update', {
+		analytics_storage: choice.statistics ? 'granted' : 'denied',
+		ad_storage: marketing,
+		ad_user_data: marketing,
+		ad_personalization: marketing,
+	});
+}
+
+function onChoice(id: string, choice: ConsentChoice) {
+	// The script stays out until statistics is allowed. After it loads, a
+	// refusal reloads the page so the tag stops.
+	if (loaded && !choice.statistics) {
+		window.location.reload();
 		return;
 	}
-	if (!loaded) loadAnalytics(measurementId, choice);
-	else consentUpdate(choice);
+	consentUpdate(id, choice);
 }
 
-export function startGoogleAnalytics(measurementId: string) {
-	if (!MEASUREMENT_ID.test(measurementId)) return;
-	if (!listening) {
-		listening = true;
-		document.addEventListener(CONSENT_EVENT, (event) => {
-			if (!(event instanceof CustomEvent) || !isChoice(event.detail)) return;
-			onChoice(measurementId, event.detail);
-		});
-	}
+export function startGoogleAnalytics(value: string) {
+	const id = validMeasurementId(value);
+	if (!id || listening) return;
+	listening = true;
+	document.addEventListener(CONSENT_EVENT, (event) => {
+		if (!(event instanceof CustomEvent) || !isChoice(event.detail)) return;
+		onChoice(id, event.detail);
+	});
 	const saved = choiceFromDataset();
-	if (saved) onChoice(measurementId, saved);
+	if (saved) onChoice(id, saved);
 }
