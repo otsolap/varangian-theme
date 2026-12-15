@@ -24,6 +24,7 @@ interface Props {
 	};
 	aboutCookies?: string;
 	cookieSettings?: string;
+	cookiesHref?: string;
 }
 
 const {
@@ -32,6 +33,7 @@ const {
 	subFooter,
 	aboutCookies = footerLabels.aboutCookies,
 	cookieSettings = footerLabels.cookieSettings,
+	cookiesHref = '/cookies',
 } = Astro.props;
 const year = new Date().getFullYear();
 const socialLinks = social?.links?.filter((link) => link.href) ?? [];
@@ -88,7 +90,7 @@ const hasSubFooterLead = Boolean(subFooter?.title || subFooter?.link?.href);
 				</>
 			)}
 			{hasSubFooterLead && <span class="desktop-only"> &#124;</span>}
-			<a class="footer__legal" href="/cookies">
+			<a class="footer__legal" href={cookiesHref}>
 				{aboutCookies}
 			</a>
 			<span class="desktop-only"> &#124;</span>
