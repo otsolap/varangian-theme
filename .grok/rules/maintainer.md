@@ -12,8 +12,9 @@ Before you suggest a commit message, run these commands in this order:
 
 1. `pnpm run format`
 2. `pnpm run lint`
+3. `pnpm test`
 
-Both commands must exit 0. If one fails, fix the cause and run both again. Do not suggest a commit message until both pass.
+All three commands must exit 0. If one fails, fix the cause and run all three again. Do not suggest a commit message until all three pass.
 
 The commit message is one line of text. Show that line and the `git commit` command. The developer runs the command.
 

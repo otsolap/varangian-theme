@@ -110,6 +110,12 @@ export default {
 
 `npm install varangian-theme` installs ESLint, Prettier, and the Astro plugins. The site then runs `npx eslint .` and `npx prettier --write .`.
 
+## Tests
+
+The package keeps tests in `tests/`. They use Vitest in Node. `pnpm test` runs them.
+
+The tests cover path matching, image width steps, image lookup, labels, the consent cookie, and the integration hook. They do not render components.
+
 ## Rights
 
 MIT © [Otso Lappalainen](https://varangianventure.com)

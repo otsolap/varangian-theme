@@ -9,7 +9,8 @@
 	"scripts": {
 		"lint": "eslint .",
 		"format": "prettier --write .",
-		"format:check": "prettier --check ."
+		"format:check": "prettier --check .",
+		"test": "vitest run"
 	},
 	"repository": {
 		"type": "git",
@@ -50,5 +51,8 @@
 		"prettier-plugin-astro": "1.1.2",
 		"typescript": "6.0.3",
 		"typescript-eslint": "8.73.0"
+	},
+	"devDependencies": {
+		"vitest": "5.1.2"
 	}
 }
