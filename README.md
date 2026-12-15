@@ -26,7 +26,7 @@ Blocks are Astro components at `varangian-theme/components/blocks/`. A page impo
 
 `varangian-theme/layouts/Layout.astro` is the page shell. It draws the theme header, footer, and mobile footer around the default slot. The default slot is the page content.
 
-Five named slots stand in for those regions.
+The layout has five named slots.
 
 | Slot            | Theme component when the slot is empty |
 | --------------- | -------------------------------------- |
@@ -40,7 +40,7 @@ Charset, viewport, the generator tag, and the favicon link stay in `Layout`. The
 
 The `head` slot stays empty until the site fills it. Render `Seo` in that slot. `Seo` takes `pageTitle`, `robots`, and `siteName`. Description, canonical URL, locale, image fields, `twitterSite`, `jsonLd`, and `sitemapHref` stay on `Seo`.
 
-`head-extra` prints after `head`. Use it for a verification meta tag, a font preload, or another tag. The theme prints that markup as the site wrote it. A script in `head-extra` runs when the browser parses it. Keep a statistics script behind the `varangian:consent` event.
+`head-extra` prints after `head`. Use it for a verification meta tag, a font preload, or another tag. The theme prints that markup unchanged. A script in `head-extra` runs when the browser parses it. Run a statistics script from the `varangian:consent` event.
 
 ```astro
 ---
@@ -73,7 +73,7 @@ Below `768px`, the cookie bar sits above `[data-mobile-footer]`. A replaced mobi
 
 `VideoEmbed` keeps the player inside `CookieGate` until the visitor allows marketing cookies. A site block can wrap its own content with `varangian-theme/components/CookieGate.astro`. Set `group` to `statistics` or `marketing`. Put a video gate in a frame with `position: relative` and a 16:9 box.
 
-Pass `analyticsId` to `Layout` when the site uses Google Analytics. The measurement id looks like `G-XXXXXXXX`. The tag loads only after the visitor allows statistics cookies. It sets storage to denied, sends the page view, and then grants `analytics_storage`. The ad signals follow the marketing choice. A later refusal of statistics reloads the page. An invalid id does nothing.
+Pass `analyticsId` to `Layout` when the site uses Google Analytics. The measurement id looks like `G-XXXXXXXX`. The tag loads only after the visitor allows statistics cookies. It sets consent to denied, sends the page view, and then grants `analytics_storage`. Ad consent follows the marketing choice. A later refusal of statistics reloads the page. An invalid id does nothing.
 
 A saved choice fires `varangian:consent` on `document`. The detail is `{ necessary: true, statistics: boolean, marketing: boolean }`. The same event fires on load when a saved choice exists. `document.documentElement.dataset.consentStatistics` and `dataset.consentMarketing` are `"1"` or `"0"`.
 

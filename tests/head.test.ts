@@ -8,29 +8,38 @@ import { measurementId } from '../src/lib/head';
 
 interface ScriptStub {
 	async: boolean;
-	fetchPriority: string;
 	src: string;
 }
 
 interface Harness {
 	scripts: ScriptStub[];
 	commandsAtAppend: unknown[][];
-	reloaded: boolean;
+	readonly reloaded: boolean;
 	dispatch(choice: ConsentChoice): void;
 }
 
-function commands(dataLayer: IArguments[] | undefined) {
-	return (dataLayer ?? []).map((entry) =>
-		Array.from(entry as ArrayLike<unknown>),
-	);
+function commands(dataLayer: IArguments[] | undefined): unknown[][] {
+	return (dataLayer ?? []).map((entry) => Array.from(entry));
+}
+
+function consentState(
+	statistics: 'granted' | 'denied',
+	marketing: 'granted' | 'denied',
+) {
+	return {
+		analytics_storage: statistics,
+		ad_storage: marketing,
+		ad_user_data: marketing,
+		ad_personalization: marketing,
+	};
 }
 
 function installDom(dataset: Record<string, string> = {}): Harness {
 	const scripts: ScriptStub[] = [];
 	const commandsAtAppend: unknown[][] = [];
 	const listeners = new Map<string, Array<(event: Event) => void>>();
-	let reloaded = false;
 	const dataLayer: IArguments[] = [];
+	let reloaded = false;
 
 	vi.stubGlobal('window', {
 		dataLayer,
@@ -45,17 +54,12 @@ function installDom(dataset: Record<string, string> = {}): Harness {
 		head: {
 			append(script: ScriptStub) {
 				scripts.push(script);
-				commandsAtAppend.push(
-					commands(
-						(globalThis as { window?: { dataLayer?: IArguments[] } }).window
-							?.dataLayer,
-					),
-				);
+				commandsAtAppend.push(commands(dataLayer));
 			},
 		},
 		createElement(tag: string) {
 			assert.equal(tag, 'script');
-			const script: ScriptStub = { async: false, fetchPriority: '', src: '' };
+			const script: ScriptStub = { async: false, src: '' };
 			return script;
 		},
 		addEventListener(type: string, listener: (event: Event) => void) {
@@ -129,20 +133,10 @@ test('a saved statistics choice loads the tag and then grants storage', async ()
 		'https://www.googletagmanager.com/gtag/js?id=G-TEST',
 	);
 	assert.deepEqual(dom.commandsAtAppend, [[]]);
-	assert.deepEqual(queued[0]?.[2], {
-		analytics_storage: 'denied',
-		ad_storage: 'denied',
-		ad_user_data: 'denied',
-		ad_personalization: 'denied',
-	});
+	assert.deepEqual(queued[0]?.[2], consentState('denied', 'denied'));
 	assert.equal(queued[1]?.[0], 'js');
 	assert.deepEqual(queued[2], ['config', 'G-TEST']);
-	assert.deepEqual(queued[3]?.[2], {
-		analytics_storage: 'granted',
-		ad_storage: 'denied',
-		ad_user_data: 'denied',
-		ad_personalization: 'denied',
-	});
+	assert.deepEqual(queued[3]?.[2], consentState('granted', 'denied'));
 	assert.equal(dom.reloaded, false);
 });
 
@@ -168,12 +162,7 @@ test('a statistics refusal before a grant does not reload', async () => {
 	const update = commands(window.dataLayer).at(-1);
 	assert.equal(update?.[0], 'consent');
 	assert.equal(update?.[1], 'update');
-	assert.deepEqual(update?.[2], {
-		analytics_storage: 'denied',
-		ad_storage: 'granted',
-		ad_user_data: 'granted',
-		ad_personalization: 'granted',
-	});
+	assert.deepEqual(update?.[2], consentState('denied', 'granted'));
 });
 
 test('a statistics refusal after a grant reloads the page', async () => {

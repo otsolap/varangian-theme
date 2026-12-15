@@ -54,11 +54,11 @@ const {
 	navigation,
 	labels,
 } = Astro.props;
-const analytics = measurementId(analyticsId);
+const validAnalyticsId = measurementId(analyticsId);
 ---
 
 <!doctype html>
-<html lang={lang} data-analytics-id={analytics}>
+<html lang={lang} data-analytics-id={validAnalyticsId}>
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width" />
@@ -103,7 +103,7 @@ const analytics = measurementId(analyticsId);
 			marketingDetail={labels?.marketingDetail}
 			save={labels?.save}
 		/>
-		{analytics && <GoogleAnalytics />}
+		{validAnalyticsId && <GoogleAnalytics />}
 		<slot name="mobile-footer">
 			<MobileFooter
 				links={navigation.header.links}
