@@ -1,5 +1,4 @@
-import assert from 'node:assert/strict';
-import { test } from 'vitest';
+import { expect, test } from 'vitest';
 import varangianTheme from '../integration.mjs';
 
 interface ThemePlugin {
@@ -17,42 +16,39 @@ interface ThemeConfig {
 function setup(site?: string): ThemeConfig {
 	const theme = varangianTheme();
 	let next: ThemeConfig | undefined;
+
 	theme.hooks['astro:config:setup']({
 		config: { site },
 		updateConfig(patch: ThemeConfig) {
 			next = patch;
 		},
 	});
-	assert.ok(next);
+
+	if (!next) throw new Error('updateConfig was not called');
 	return next;
 }
 
 test('the site hostname is an image domain', () => {
 	const next = setup('https://varjaginkaarti.fi');
-	assert.deepEqual(next.image?.domains, ['varjaginkaarti.fi']);
+	expect(next.image?.domains).toEqual(['varjaginkaarti.fi']);
 });
 
 test('a site value that is not a URL adds no image key', () => {
-	assert.equal(setup('not a url').image, undefined);
-	assert.equal(setup(undefined).image, undefined);
+	expect(setup('not a url').image).toBeUndefined();
+	expect(setup(undefined).image).toBeUndefined();
 });
 
 test('the Vite plugin resolves the virtual image and icon modules', () => {
+	const imagesId = '\0virtual:varangian-theme/images';
+	const iconsId = '\0virtual:varangian-theme/icons';
 	const plugin = setup('https://example.com').vite.plugins[0];
-	assert.equal(
-		plugin.resolveId('virtual:varangian-theme/images'),
-		'\0virtual:varangian-theme/images',
-	);
-	assert.equal(
-		plugin.resolveId('virtual:varangian-theme/icons'),
-		'\0virtual:varangian-theme/icons',
-	);
-	assert.equal(
-		plugin.load('\0virtual:varangian-theme/images'),
+
+	expect(plugin.resolveId('virtual:varangian-theme/images')).toBe(imagesId);
+	expect(plugin.resolveId('virtual:varangian-theme/icons')).toBe(iconsId);
+	expect(plugin.load(imagesId)).toBe(
 		"export const imageModules = import.meta.glob('/src/assets/images/**/*.{jpeg,jpg,png,gif,webp,avif}', { eager: true });",
 	);
-	assert.equal(
-		plugin.load('\0virtual:varangian-theme/icons'),
+	expect(plugin.load(iconsId)).toBe(
 		"export const icons = import.meta.glob('/src/assets/images/icons/*.svg', { eager: true });",
 	);
 });

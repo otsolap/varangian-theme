@@ -37,17 +37,39 @@ test('a missing local file does not resolve', () => {
 });
 
 test('imageView reports show from the lookup', () => {
+	const local = imageView('/images/hero.jpg');
+
 	expect(imageView('https://cdn.example/a.jpg')).toEqual({
 		source: 'https://cdn.example/a.jpg',
 		remote: 'https://cdn.example/a.jpg',
 		show: true,
 	});
-	expect(imageView('/images/hero.jpg').show).toBe(true);
-	expect(imageView('/images/hero.jpg').remote).toBeUndefined();
-	expect(hasRenderableImage(undefined)).toBe(false);
+	expect(local).toEqual({
+		source: '/images/hero.jpg',
+		remote: undefined,
+		show: true,
+	});
 	expect(imageView(undefined)).toEqual({
 		source: '',
 		remote: undefined,
 		show: false,
 	});
+});
+
+test('a missing local file is not shown', () => {
+	const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+	expect(imageView('/images/missing.jpg')).toEqual({
+		source: '/images/missing.jpg',
+		remote: undefined,
+		show: false,
+	});
+	expect(hasRenderableImage('/images/missing.jpg')).toBe(false);
+	expect(warn).toHaveBeenCalledTimes(2);
+
+	warn.mockRestore();
+});
+
+test('a missing source is not renderable', () => {
+	expect(hasRenderableImage(undefined)).toBe(false);
 });

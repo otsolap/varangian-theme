@@ -1,5 +1,4 @@
-import assert from 'node:assert/strict';
-import { test } from 'vitest';
+import { expect, test } from 'vitest';
 import {
 	astroImageFrame,
 	astroImageWidths,
@@ -42,66 +41,57 @@ const frames: Record<AstroImageFrame, { sizes: string; cap: number }> = {
 };
 
 test('each frame returns its sizes string and cap', () => {
-	for (const [frame, expected] of Object.entries(frames) as [
-		AstroImageFrame,
-		{ sizes: string; cap: number },
-	][]) {
-		assert.deepEqual(astroImageFrame(frame), expected);
+	for (const frame of Object.keys(frames) as AstroImageFrame[]) {
+		expect(astroImageFrame(frame)).toEqual(frames[frame]);
 	}
 });
 
 test('a missing width uses the cap', () => {
-	assert.deepEqual(
-		astroImageWidths(undefined, 1920),
-		[640, 750, 828, 960, 1080, 1280, 1600, 1920],
-	);
-	assert.deepEqual(astroImageWidths(0, 1280), [640, 750, 828, 960, 1080, 1280]);
-	assert.deepEqual(astroImageWidths(-20, 960), [640, 750, 828, 960]);
-	assert.deepEqual(astroImageWidths(0.4, 960), [640, 750, 828, 960]);
+	expect(astroImageWidths(undefined, 1920)).toEqual([
+		640, 750, 828, 960, 1080, 1280, 1600, 1920,
+	]);
+	expect(astroImageWidths(0, 1280)).toEqual([640, 750, 828, 960, 1080, 1280]);
+	expect(astroImageWidths(-20, 960)).toEqual([640, 750, 828, 960]);
+	expect(astroImageWidths(0.4, 960)).toEqual([640, 750, 828, 960]);
 });
 
 test('the list stops at the smaller of the file width and the cap', () => {
-	assert.deepEqual(astroImageWidths(1000, 1920), [640, 750, 828, 960, 1000]);
-	assert.deepEqual(
-		astroImageWidths(2000, 1600),
-		[640, 750, 828, 960, 1080, 1280, 1600],
-	);
-	assert.deepEqual(astroImageWidths(100, 1920), [100]);
+	expect(astroImageWidths(1000, 1920)).toEqual([640, 750, 828, 960, 1000]);
+	expect(astroImageWidths(2000, 1600)).toEqual([
+		640, 750, 828, 960, 1080, 1280, 1600,
+	]);
+	expect(astroImageWidths(100, 1920)).toEqual([100]);
 });
 
 test('the limit itself is in the list when it is not a step', () => {
-	assert.deepEqual(astroImageWidths(640, 1920), [640]);
-	assert.deepEqual(astroImageWidths(undefined, 100), [100]);
+	expect(astroImageWidths(640, 1920)).toEqual([640]);
+	expect(astroImageWidths(undefined, 100)).toEqual([100]);
 });
 
 test('a limit below 1 returns an empty list', () => {
-	assert.deepEqual(astroImageWidths(undefined, 0), []);
-	assert.deepEqual(astroImageWidths(undefined, -5), []);
-	assert.deepEqual(astroImageWidths(10, 0.5), []);
+	expect(astroImageWidths(undefined, 0)).toEqual([]);
+	expect(astroImageWidths(undefined, -5)).toEqual([]);
+	expect(astroImageWidths(10, 0.5)).toEqual([]);
 });
 
 test('an https URL and a protocol-relative URL stay as they are', () => {
-	assert.equal(
+	expect(
 		mediaAbsolute('https://cdn.example/a.jpg', 'https://example.com'),
-		'https://cdn.example/a.jpg',
-	);
-	assert.equal(
-		mediaAbsolute('//cdn.example/a.jpg', 'https://example.com'),
+	).toBe('https://cdn.example/a.jpg');
+	expect(mediaAbsolute('//cdn.example/a.jpg', 'https://example.com')).toBe(
 		'//cdn.example/a.jpg',
 	);
 });
 
 test('a root path with an origin becomes that origin', () => {
-	assert.equal(
-		mediaAbsolute('/_emdash/photo.jpg', 'https://varjaginkaarti.fi'),
+	expect(mediaAbsolute('/_emdash/photo.jpg', 'https://varjaginkaarti.fi')).toBe(
 		'https://varjaginkaarti.fi/_emdash/photo.jpg',
 	);
 });
 
 test('a bad origin or an empty origin stays as the input', () => {
-	assert.equal(
-		mediaAbsolute('/_emdash/photo.jpg', 'not a url'),
+	expect(mediaAbsolute('/_emdash/photo.jpg', 'not a url')).toBe(
 		'/_emdash/photo.jpg',
 	);
-	assert.equal(mediaAbsolute('/_emdash/photo.jpg', ''), '/_emdash/photo.jpg');
+	expect(mediaAbsolute('/_emdash/photo.jpg', '')).toBe('/_emdash/photo.jpg');
 });

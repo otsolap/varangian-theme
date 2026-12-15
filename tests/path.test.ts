@@ -1,36 +1,33 @@
-import assert from 'node:assert/strict';
-import { test } from 'vitest';
+import { expect, test } from 'vitest';
 import { isCurrentPath, sameHref } from '../src/lib/path';
 
 test('an absolute href is not the current page', () => {
-	assert.equal(isCurrentPath('/contact', 'https://example.com/contact'), false);
-	assert.equal(isCurrentPath('/contact', 'http://example.com/contact'), false);
-	assert.equal(isCurrentPath('/contact', 'mailto:a@example.com'), false);
+	expect(isCurrentPath('/contact', 'https://example.com/contact')).toBe(false);
+	expect(isCurrentPath('/contact', 'http://example.com/contact')).toBe(false);
+	expect(isCurrentPath('/contact', 'mailto:a@example.com')).toBe(false);
 });
 
 test('query and hash do not change the page match', () => {
-	assert.equal(isCurrentPath('/blog/', '/blog?page=2#top'), true);
-	assert.equal(isCurrentPath('/blog?page=2', '/blog'), true);
-	assert.equal(isCurrentPath('/blog#top', '/blog'), true);
+	expect(isCurrentPath('/blog/', '/blog?page=2#top')).toBe(true);
+	expect(isCurrentPath('/blog?page=2', '/blog')).toBe(true);
+	expect(isCurrentPath('/blog#top', '/blog')).toBe(true);
 });
 
 test('a trailing slash matches the same path', () => {
-	assert.equal(isCurrentPath('/blog/', '/blog'), true);
-	assert.equal(isCurrentPath('/', '/'), true);
-	assert.equal(isCurrentPath('/', '/blog'), false);
+	expect(isCurrentPath('/blog/', '/blog')).toBe(true);
+	expect(isCurrentPath('/', '/')).toBe(true);
+	expect(isCurrentPath('/', '/blog')).toBe(false);
 });
 
 test('sameHref keeps an absolute URL', () => {
-	assert.equal(
+	expect(
 		sameHref('https://example.com/contact', 'https://example.com/contact'),
-		true,
-	);
-	assert.equal(
+	).toBe(true);
+	expect(
 		sameHref('https://example.com/contact/', 'https://example.com/contact'),
-		true,
-	);
+	).toBe(true);
 });
 
 test('an absolute call to action is not the same href as the site path', () => {
-	assert.equal(sameHref('https://example.com/about', '/about'), false);
+	expect(sameHref('https://example.com/about', '/about')).toBe(false);
 });
