@@ -21,11 +21,13 @@ test('fillToken keeps a dollar sign in the value', () => {
 });
 
 test('cookiePageText with no input matches the English defaults', () => {
-	expect(cookiePageText()).toEqual({
+	const text = cookiePageText();
+
+	expect(text).toEqual({
 		...cookiePageCopy,
 		rows: cookiePageRows,
 	});
-	expect(Object.keys(cookiePageText().rows)).toEqual([...COOKIE_ROW_NAMES]);
+	expect(Object.keys(text.rows)).toEqual([...COOKIE_ROW_NAMES]);
 });
 
 test('a row purpose override keeps that row lifetime', () => {
