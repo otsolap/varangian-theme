@@ -1,11 +1,9 @@
 ---
 import '../styles/global.css';
 import CookieConsent from '../components/CookieConsent.astro';
-import GoogleAnalytics from '../components/GoogleAnalytics.astro';
 import Header from '../components/navigation/Header.astro';
 import Footer from '../components/navigation/Footer.astro';
 import MobileFooter from '../components/navigation/MobileFooter.astro';
-import { measurementId } from '../lib/head';
 import type { LayoutLabels } from '../lib/labels';
 
 interface NavLink {
@@ -18,7 +16,6 @@ interface NavLink {
 interface Props {
 	lang?: string;
 	favicon?: string;
-	analyticsId?: string;
 	navigation: {
 		header: {
 			title: string;
@@ -50,15 +47,13 @@ interface Props {
 const {
 	lang = 'en',
 	favicon = '/favicon.png',
-	analyticsId,
 	navigation,
 	labels,
 } = Astro.props;
-const validAnalyticsId = measurementId(analyticsId);
 ---
 
 <!doctype html>
-<html lang={lang} data-analytics-id={validAnalyticsId}>
+<html lang={lang}>
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width" />
@@ -82,6 +77,7 @@ const validAnalyticsId = measurementId(analyticsId);
 				{...navigation.footer}
 				aboutCookies={labels?.aboutCookies}
 				cookieSettings={labels?.cookieSettings ?? labels?.settings}
+				cookiesHref={labels?.detailsHref}
 			/>
 		</slot>
 		<CookieConsent
@@ -103,7 +99,6 @@ const validAnalyticsId = measurementId(analyticsId);
 			marketingDetail={labels?.marketingDetail}
 			save={labels?.save}
 		/>
-		{validAnalyticsId && <GoogleAnalytics />}
 		<slot name="mobile-footer">
 			<MobileFooter
 				links={navigation.header.links}

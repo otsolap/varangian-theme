@@ -1,0 +1,34 @@
+---
+import type { AnalyticsTag } from '../lib/head';
+
+interface Props {
+	tag: AnalyticsTag;
+}
+
+const { tag } = Astro.props;
+// Keep `<` out of the script body so it cannot close the tag.
+const payload = JSON.stringify(tag).replaceAll('<', '\\u003c');
+---
+
+<script
+	type="application/json"
+	data-varangian-analytics
+	is:inline
+	set:html={payload}
+/>
+<script>
+	import { startAnalytics } from '../scripts/analytics';
+
+	const payload = document.querySelector(
+		'[data-varangian-analytics]',
+	)?.textContent;
+	if (payload) {
+		let tag: unknown;
+		try {
+			tag = JSON.parse(payload);
+		} catch {
+			tag = undefined;
+		}
+		if (tag) startAnalytics(tag);
+	}
+</script>

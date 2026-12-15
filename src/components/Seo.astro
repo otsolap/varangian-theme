@@ -1,4 +1,7 @@
 ---
+import Analytics from './Analytics.astro';
+import { analyticsTag, type AnalyticsTag } from '../lib/head';
+
 interface Props {
 	pageTitle: string;
 	description?: string;
@@ -13,6 +16,7 @@ interface Props {
 	twitterSite?: string;
 	jsonLd?: string;
 	sitemapHref?: string;
+	analytics?: AnalyticsTag;
 }
 
 const {
@@ -29,7 +33,9 @@ const {
 	twitterSite,
 	jsonLd,
 	sitemapHref = '/sitemap-index.xml',
+	analytics,
 } = Astro.props;
+const tag = analyticsTag(analytics);
 ---
 
 <link rel="sitemap" href={sitemapHref} />
@@ -61,3 +67,4 @@ const {
 />
 {twitterSite && <meta name="twitter:site" content={twitterSite} />}
 {jsonLd && <script type="application/ld+json" is:inline set:html={jsonLd} />}
+{tag && <Analytics {tag} />}

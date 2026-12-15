@@ -38,7 +38,7 @@ The layout has five named slots.
 
 Charset, viewport, the generator tag, and the favicon link stay in `Layout`. The favicon uses the `favicon` prop. The default path is `/favicon.png`.
 
-The `head` slot stays empty until the site fills it. Render `Seo` in that slot. `Seo` takes `pageTitle`, `robots`, and `siteName`. Description, canonical URL, locale, image fields, `twitterSite`, `jsonLd`, and `sitemapHref` stay on `Seo`.
+The `head` slot stays empty until the site fills it. Render `Seo` in that slot. `Seo` takes `pageTitle`, `robots`, and `siteName`. Description, canonical URL, locale, image fields, `twitterSite`, `jsonLd`, `sitemapHref`, and `analytics` stay on `Seo`.
 
 `head-extra` prints after `head`. Use it for a verification meta tag, a font preload, or another tag. The theme prints that markup unchanged. A script in `head-extra` runs when the browser parses it. Run a statistics script from the `varangian:consent` event.
 
@@ -65,15 +65,23 @@ An empty header, footer, or mobile footer slot keeps the theme component. A pass
 
 `Layout` draws the cookie bar and the cookie dialog after the footer slot. A site that replaces the footer still gets that UI.
 
-The site owns the page at `/cookies`. That page names the cookies the site uses. The theme ships no cookie list and no `/cookies` route.
+The site owns the cookies page. That page names the cookies the site uses. The theme ships no cookie list and no cookies route. The default path is `/cookies`.
 
-The theme footer adds an About cookies link to `/cookies` and a Cookie settings button with `data-consent-open`. A replaced footer needs that same link and that same button.
+The theme footer links to `labels.detailsHref`. When that label is absent, the link is `/cookies`. The footer also adds a Cookie settings button with `data-consent-open`. A replaced footer needs that same link and that same button.
 
 Below `768px`, the cookie bar sits above `[data-mobile-footer]`. A replaced mobile bar that stays fixed needs that attribute.
 
 `VideoEmbed` keeps the player inside `CookieGate` until the visitor allows marketing cookies. A site block can wrap its own content with `varangian-theme/components/CookieGate.astro`. Set `group` to `statistics` or `marketing`. Put a video gate in a frame with `position: relative` and a 16:9 box.
 
-Pass `analyticsId` to `Layout` when the site uses Google Analytics. The measurement id looks like `G-XXXXXXXX`. The tag loads only after the visitor allows statistics cookies. It sets consent to denied, sends the page view, and then grants `analytics_storage`. Ad consent follows the marketing choice. A later refusal of statistics reloads the page. An invalid id does nothing.
+Pass `analytics` to `Seo` for one measurement tag. Use one of these three values.
+
+```astro
+analytics={{ vendor: 'ga4', id: 'G-XXXXXXXX' }}
+analytics={{ vendor: 'gtm', id: 'GTM-XXXX' }}
+analytics={{ vendor: 'matomo', url: 'https://matomo.example/', id: '1' }}
+```
+
+A GA4 tag and a Matomo tag load after the visitor allows statistics cookies. A GTM tag loads after the visitor allows statistics or marketing cookies. GA4 and GTM set consent to denied, then grant the groups the visitor allowed. Ad consent follows the marketing choice. A later refusal reloads the page. An invalid value does nothing. Replace `analyticsId` on `Layout` with `analytics` on `Seo`.
 
 A saved choice fires `varangian:consent` on `document`. The detail is `{ necessary: true, statistics: boolean, marketing: boolean }`. The same event fires on load when a saved choice exists. `document.documentElement.dataset.consentStatistics` and `dataset.consentMarketing` are `"1"` or `"0"`.
 
