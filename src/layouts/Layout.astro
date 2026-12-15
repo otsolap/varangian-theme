@@ -5,7 +5,6 @@ import GoogleAnalytics from '../components/GoogleAnalytics.astro';
 import Header from '../components/navigation/Header.astro';
 import Footer from '../components/navigation/Footer.astro';
 import MobileFooter from '../components/navigation/MobileFooter.astro';
-import Seo from '../components/Seo.astro';
 import type { LayoutLabels } from '../lib/labels';
 
 interface NavLink {
@@ -16,19 +15,6 @@ interface NavLink {
 }
 
 interface Props {
-	pageTitle: string;
-	description?: string;
-	robots: string;
-	canonical?: string;
-	siteName: string;
-	locale?: string;
-	imageUrl?: string;
-	imageAlt?: string;
-	imageWidth?: number;
-	imageHeight?: number;
-	twitterSite?: string;
-	jsonLd?: string;
-	sitemapHref?: string;
 	lang?: string;
 	favicon?: string;
 	analyticsId?: string;
@@ -66,7 +52,6 @@ const {
 	analyticsId,
 	navigation,
 	labels,
-	...seo
 } = Astro.props;
 ---
 
@@ -77,9 +62,8 @@ const {
 		<meta name="viewport" content="width=device-width" />
 		<link rel="icon" type="image/png" href={favicon} />
 		<meta name="generator" content={Astro.generator} />
-		<slot name="head">
-			<Seo {...seo} />
-		</slot>
+		<slot name="head" />
+		<slot name="head-extra" />
 	</head>
 	<body>
 		<slot name="header">

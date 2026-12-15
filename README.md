@@ -26,24 +26,46 @@ Blocks are Astro components at `varangian-theme/components/blocks/`. A page impo
 
 `varangian-theme/layouts/Layout.astro` is the page shell. It draws the theme header, footer, and mobile footer around the default slot. The default slot is the page content.
 
-Four named slots stand in for those regions.
+Five named slots stand in for those regions.
 
 | Slot            | Theme component when the slot is empty |
 | --------------- | -------------------------------------- |
-| `head`          | `Seo`                                  |
+| `head`          | none                                   |
+| `head-extra`    | none                                   |
 | `header`        | `Header`                               |
 | `footer`        | `Footer`                               |
 | `mobile-footer` | `MobileFooter`                         |
 
-The `head` slot replaces the SEO tags. Charset, viewport, the favicon link, and the generator tag stay outside that slot.
+Charset, viewport, the generator tag, and the favicon link stay in `Layout`. The favicon uses the `favicon` prop. The default path is `/favicon.png`.
 
-An empty slot keeps the theme component. A passed slot is the site's component for that region. The site layout is the place that passes the slots. `navigation` stays a required prop. The theme components read it when their slot is empty.
+The `head` slot stays empty until the site fills it. Render `Seo` in that slot. `Seo` takes `pageTitle`, `robots`, and `siteName`. Description, canonical URL, locale, image fields, `twitterSite`, `jsonLd`, and `sitemapHref` stay on `Seo`.
+
+`head-extra` prints after `head`. Use it for a verification meta tag, a font preload, or another tag. The theme prints that markup as the site wrote it. A script in `head-extra` runs when the browser parses it. Keep a statistics script behind the `varangian:consent` event.
+
+```astro
+---
+import Layout from 'varangian-theme/layouts/Layout.astro';
+import Seo from 'varangian-theme/components/Seo.astro';
+---
+
+<Layout navigation={navigation}>
+	<Seo
+		slot="head"
+		pageTitle="Page title"
+		robots="index, follow"
+		siteName="Site name"
+	/>
+	<meta slot="head-extra" name="google-site-verification" content="token" />
+</Layout>
+```
+
+An empty header, footer, or mobile footer slot keeps the theme component. A passed slot is the site's component for that region. The site layout is the place that passes the slots. `navigation` stays a required prop. The theme components read it when their slot is empty.
 
 ## Cookies
 
 `Layout` draws the cookie bar and the cookie dialog after the footer slot. A site that replaces the footer still gets that UI.
 
-The theme does not ship a `/cookies` route. A site page at `/cookies` renders `CookiePage` inside `Layout`. Pass the same props as the site's other pages.
+The theme does not ship a `/cookies` route. A site page at `/cookies` renders `CookiePage` inside `Layout`. Pass `Seo` in the `head` slot on that page too.
 
 ```astro
 ---
