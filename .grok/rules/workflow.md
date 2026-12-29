@@ -8,7 +8,7 @@ These commands are for this repo. A site keeps its own package manager.
 
 # Code style
 
-Prettier and ESLint own formatting. Do not restate their rules. CSS rules are in `css.md`.
+Prettier and ESLint own formatting. Do not restate their rules.
 
 - Astro uses ESM (`import` and `export`). A published Astro package sets `"type": "module"`. This package does that.
 - Source imports omit the file extension. Test imports do the same. Vitest resolves them.
