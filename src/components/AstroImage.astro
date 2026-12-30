@@ -17,6 +17,7 @@ interface Props {
 	priority?: 'high' | 'low';
 	/** Sharp `inside`. Omit it and a sized photo keeps the cover crop. */
 	fit?: 'inside';
+	tabindex?: number;
 }
 
 const {
@@ -28,6 +29,7 @@ const {
 	frame,
 	priority,
 	fit,
+	tabindex,
 } = Astro.props;
 
 const quality = 85;
@@ -82,6 +84,7 @@ const decoding = priority === 'high' ? 'sync' : 'async';
 		loading={loading}
 		decoding={decoding}
 		fetchpriority={priority}
+		tabindex={tabindex}
 	/>
 ) : (
 	<img
@@ -93,5 +96,6 @@ const decoding = priority === 'high' ? 'sync' : 'async';
 		loading={loading}
 		decoding={decoding}
 		fetchpriority={priority}
+		tabindex={tabindex}
 	/>
 )}

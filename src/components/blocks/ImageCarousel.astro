@@ -1,0 +1,510 @@
+---
+import AstroImage from '../AstroImage.astro';
+import ContentImage from '../ContentImage.astro';
+import { remoteImageSrc, resolveLocalImage } from '../../lib/images';
+import { imageLabels } from '../../lib/labels';
+
+interface BlockImage {
+	src: string;
+	alt: string;
+	width?: number;
+	height?: number;
+}
+
+interface Props {
+	id?: string;
+	title?: string;
+	summary?: string;
+	images?: BlockImage[];
+	previousLabel?: string;
+	nextLabel?: string;
+	regionLabel?: string;
+}
+
+const {
+	id,
+	title,
+	summary,
+	images = [],
+	previousLabel = imageLabels.previousLabel,
+	nextLabel = imageLabels.nextLabel,
+	regionLabel = imageLabels.regionLabel,
+} = Astro.props;
+
+const items = images.flatMap((image) => {
+	if (!image.src) return [];
+	const remote = remoteImageSrc(image.src);
+	if (remote) {
+		const givenWidth = image.width && image.width > 0 ? image.width : undefined;
+		const givenHeight =
+			image.height && image.height > 0 ? image.height : undefined;
+		const width = givenWidth ?? 1920;
+		const height = givenHeight ?? Math.round((width * 2) / 3);
+		const fit = !givenWidth || !givenHeight ? ('inside' as const) : undefined;
+		return [
+			{
+				src: image.src,
+				alt: image.alt ?? '',
+				width,
+				height,
+				astro: { width, height, fit },
+			},
+		];
+	}
+	const localImage = resolveLocalImage(image.src);
+	if (!localImage) return [];
+	return [
+		{
+			src: image.src,
+			alt: image.alt ?? '',
+			width: image.width ?? localImage.width,
+			height: image.height ?? localImage.height,
+			astro: undefined,
+		},
+	];
+});
+
+const show = Boolean(title || summary || items.length);
+const carouselId = id ?? `image-carousel-${crypto.randomUUID()}`;
+const titleId = title ? `${carouselId}-title` : undefined;
+const summaryId = !title && summary ? `${carouselId}-summary` : undefined;
+const labelledBy = titleId ?? summaryId;
+const trackId = `${carouselId}-track`;
+const showControls = items.length > 1;
+const showHeading = Boolean(title || summary);
+const showHeader = showHeading || showControls;
+---
+
+{show && (
+	<section
+		class:list={[
+			'image-carousel',
+			{
+				'image-carousel--headed': showHeading,
+				'image-carousel--controls': showControls,
+			},
+		]}
+		id={id}
+		aria-labelledby={labelledBy}
+		aria-label={labelledBy ? undefined : regionLabel}
+		data-image-carousel
+	>
+		{showHeader && (
+			<div class="image-carousel__header">
+				{showHeading && (
+					<div class="image-carousel__heading">
+						{title && (
+							<h2 class="image-carousel__title" id={titleId}>
+								{title}
+							</h2>
+						)}
+						{summary && (
+							<p class="image-carousel__summary" id={summaryId}>
+								{summary}
+							</p>
+						)}
+					</div>
+				)}
+				{showControls && (
+					<div class="image-carousel__controls">
+						<button
+							class="image-carousel__button"
+							type="button"
+							data-carousel-prev
+							aria-label={previousLabel}
+							aria-controls={trackId}
+							aria-disabled="true"
+						>
+							<svg
+								class="image-carousel__icon"
+								viewBox="0 0 24 24"
+								width="1.5rem"
+								height="1.5rem"
+								aria-hidden="true"
+							>
+								<path
+									fill="currentColor"
+									d="M15.41,16.58L10.83,12L15.41,7.41L14,6L8,12L14,18L15.41,16.58Z"
+								></path>
+							</svg>
+						</button>
+						<button
+							class="image-carousel__button"
+							type="button"
+							data-carousel-next
+							aria-label={nextLabel}
+							aria-controls={trackId}
+							aria-disabled="true"
+						>
+							<svg
+								class="image-carousel__icon"
+								viewBox="0 0 24 24"
+								width="1.5rem"
+								height="1.5rem"
+								aria-hidden="true"
+							>
+								<path
+									fill="currentColor"
+									d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"
+								></path>
+							</svg>
+						</button>
+					</div>
+				)}
+			</div>
+		)}
+		{items.length > 0 && (
+			<div class="image-carousel__view">
+				<ul class="image-carousel__track" id={trackId} data-carousel-track>
+					{items.map((item) => (
+						<li class="image-carousel__slide">
+							<figure class="image-carousel__figure">
+								{item.astro ? (
+									<AstroImage
+										class="image-carousel__image"
+										src={item.src}
+										alt={item.alt}
+										width={item.astro.width}
+										height={item.astro.height}
+										frame="carousel"
+										fit={item.astro.fit}
+										tabindex={0}
+									/>
+								) : (
+									<ContentImage
+										class="image-carousel__image"
+										src={item.src}
+										alt={item.alt}
+										width={item.width}
+										height={item.height}
+										fit="contain"
+										tabindex={0}
+									/>
+								)}
+							</figure>
+						</li>
+					))}
+				</ul>
+			</div>
+		)}
+	</section>
+)}
+
+<script>
+	function prefersReducedMotion() {
+		return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	}
+
+	function slidesOf(track: HTMLElement) {
+		return [...track.querySelectorAll<HTMLElement>('.image-carousel__slide')];
+	}
+
+	function isAriaDisabled(button: HTMLButtonElement | null) {
+		return button?.getAttribute('aria-disabled') === 'true';
+	}
+
+	function setAriaDisabled(
+		button: HTMLButtonElement | null,
+		disabled: boolean,
+	) {
+		if (button) button.setAttribute('aria-disabled', String(disabled));
+	}
+
+	function nearestIndex(track: HTMLElement, slides: HTMLElement[]) {
+		const trackLeft = track.getBoundingClientRect().left;
+		let index = 0;
+		let best = Number.POSITIVE_INFINITY;
+		slides.forEach((slide, slideIndex) => {
+			const distance = Math.abs(slide.getBoundingClientRect().left - trackLeft);
+			if (distance < best) {
+				best = distance;
+				index = slideIndex;
+			}
+		});
+		return index;
+	}
+
+	function updateButtons(
+		track: HTMLElement,
+		prev: HTMLButtonElement | null,
+		next: HTMLButtonElement | null,
+	) {
+		const slides = slidesOf(track);
+		const trackBox = track.getBoundingClientRect();
+		const first = slides[0]?.getBoundingClientRect();
+		const last = slides[slides.length - 1]?.getBoundingClientRect();
+		const atStart = !first || first.left >= trackBox.left - 2;
+		const atEnd = !last || last.right <= trackBox.right + 2;
+		setAriaDisabled(prev, atStart);
+		setAriaDisabled(next, atEnd);
+	}
+
+	function scrollToSlide(track: HTMLElement, slide: HTMLElement) {
+		const left =
+			slide.getBoundingClientRect().left -
+			track.getBoundingClientRect().left +
+			track.scrollLeft;
+		track.scrollTo({
+			left,
+			behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+		});
+	}
+
+	function revealSlide(track: HTMLElement, slide: HTMLElement) {
+		const trackBox = track.getBoundingClientRect();
+		const slideBox = slide.getBoundingClientRect();
+		if (
+			slideBox.left >= trackBox.left - 2 &&
+			slideBox.right <= trackBox.right + 2
+		) {
+			return;
+		}
+		scrollToSlide(track, slide);
+	}
+
+	function step(track: HTMLElement, slides: HTMLElement[], delta: number) {
+		const nextIndex = Math.min(
+			slides.length - 1,
+			Math.max(0, nearestIndex(track, slides) + delta),
+		);
+		const slide = slides[nextIndex];
+		if (slide) scrollToSlide(track, slide);
+	}
+
+	function initImageCarousels() {
+		document.querySelectorAll('[data-image-carousel]').forEach((root) => {
+			if (!(root instanceof HTMLElement)) return;
+			if (root.dataset.carouselReady === 'true') return;
+
+			const track = root.querySelector('[data-carousel-track]');
+			if (!(track instanceof HTMLElement)) return;
+			root.dataset.carouselReady = 'true';
+
+			const slides = slidesOf(track);
+			const prev = root.querySelector('[data-carousel-prev]');
+			const next = root.querySelector('[data-carousel-next]');
+			const prevButton = prev instanceof HTMLButtonElement ? prev : null;
+			const nextButton = next instanceof HTMLButtonElement ? next : null;
+
+			const sync = () => updateButtons(track, prevButton, nextButton);
+			sync();
+			new ResizeObserver(sync).observe(track);
+
+			prevButton?.addEventListener('click', () => {
+				if (isAriaDisabled(prevButton)) return;
+				step(track, slides, -1);
+			});
+			nextButton?.addEventListener('click', () => {
+				if (isAriaDisabled(nextButton)) return;
+				step(track, slides, 1);
+			});
+
+			track.addEventListener('scroll', sync, { passive: true });
+			window.addEventListener('resize', sync);
+
+			track.addEventListener('focusin', (event) => {
+				const target = event.target;
+				if (!(target instanceof HTMLElement)) return;
+				const slide = target.closest('.image-carousel__slide');
+				if (slide instanceof HTMLElement) revealSlide(track, slide);
+			});
+
+			root.addEventListener('keydown', (event) => {
+				if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+				if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
+					return;
+				}
+				event.preventDefault();
+				step(track, slides, event.key === 'ArrowRight' ? 1 : -1);
+			});
+		});
+	}
+
+	initImageCarousels();
+</script>
+
+<style>
+	@layer varangian {
+		.image-carousel {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.image-carousel__header {
+			display: contents;
+		}
+
+		.image-carousel__heading {
+			display: flex;
+			flex-direction: column;
+			gap: var(--spacing-half);
+			grid-column: 1;
+			grid-row: 1;
+			min-width: 0;
+		}
+
+		.image-carousel__title {
+			margin-bottom: 0;
+			font-size: var(--heading-section-title-large-size);
+			line-height: var(--heading-section-title-large-line-height);
+		}
+
+		.image-carousel__summary {
+			margin: 0;
+		}
+
+		.image-carousel__view {
+			grid-column: 1;
+			grid-row: 1;
+		}
+
+		.image-carousel--headed .image-carousel__view,
+		.image-carousel--controls .image-carousel__view {
+			grid-row: 2;
+			margin-top: var(--spacing-single);
+		}
+
+		.image-carousel--headed.image-carousel--controls .image-carousel__view {
+			grid-row: 3;
+		}
+
+		.image-carousel__track {
+			display: flex;
+			flex-direction: row;
+			gap: var(--spacing-single);
+			width: 100%;
+			margin: 0;
+			padding: 0;
+			overflow-x: auto;
+			overscroll-behavior-x: contain;
+			scroll-snap-type: x mandatory;
+			scroll-behavior: smooth;
+			list-style: none;
+		}
+
+		.image-carousel__slide {
+			flex: 0 0 calc((100% - 1rem) / 1.5);
+			min-width: 0;
+			scroll-snap-align: start;
+		}
+
+		.image-carousel__slide:only-child {
+			flex-basis: 100%;
+		}
+
+		.image-carousel__figure {
+			margin: 0;
+			width: 100%;
+		}
+
+		.image-carousel__figure :global(picture) {
+			display: block;
+			width: 100%;
+		}
+
+		.image-carousel__figure :global(.image-carousel__image) {
+			display: block;
+			width: 100%;
+			height: auto;
+			object-fit: contain;
+			object-position: center;
+		}
+
+		.image-carousel__controls {
+			display: flex;
+			flex-direction: row;
+			justify-content: center;
+			gap: var(--spacing-single);
+			grid-column: 1;
+			grid-row: 1;
+			justify-self: center;
+		}
+
+		.image-carousel--headed .image-carousel__controls {
+			grid-row: 2;
+			margin-top: var(--spacing-single);
+		}
+
+		.image-carousel__button {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			width: 2.75rem;
+			height: 2.75rem;
+			padding: 0;
+			border: 0.0625rem solid var(--color-white);
+			border-radius: 50%;
+			background-color: var(--color-primary-dark);
+			color: var(--color-white);
+			cursor: pointer;
+		}
+
+		.image-carousel__button[aria-disabled='true'] {
+			border-color: var(--color-primary-light);
+			color: var(--color-primary-light);
+			cursor: default;
+		}
+
+		.image-carousel__icon {
+			width: 1.5rem;
+			height: 1.5rem;
+		}
+
+		.image-carousel__figure :global(.image-carousel__image:focus-visible) {
+			outline: 0.125rem solid var(--color-primary-dark);
+			outline-offset: -0.125rem;
+			box-shadow: inset 0 0 0 0.25rem var(--color-white);
+		}
+
+		.image-carousel__button:focus-visible {
+			outline: 0.125rem solid var(--color-primary-dark);
+			outline-offset: 0.125rem;
+			box-shadow: 0 0 0 0.375rem var(--color-white);
+		}
+
+		/* Tablet styles */
+		@media (width >= 768px) {
+			.image-carousel {
+				grid-template-columns: minmax(0, 1fr) auto;
+				align-items: end;
+			}
+
+			.image-carousel--headed .image-carousel__controls {
+				grid-row: 1;
+				margin-top: 0;
+			}
+
+			.image-carousel__controls {
+				grid-column: 2;
+				grid-row: 1;
+				justify-self: end;
+			}
+
+			.image-carousel__view,
+			.image-carousel--headed .image-carousel__view,
+			.image-carousel--controls .image-carousel__view,
+			.image-carousel--headed.image-carousel--controls .image-carousel__view {
+				grid-column: 1 / -1;
+				grid-row: 2;
+				margin-top: var(--spacing-single);
+			}
+
+			.image-carousel__slide {
+				flex-basis: calc((100% - 2rem) / 2.5);
+			}
+		}
+
+		/* Laptop styles */
+		@media (width >= 1024px) {
+			.image-carousel__slide {
+				flex-basis: calc((100% - 3rem) / 3.5);
+			}
+		}
+
+		@media (prefers-reduced-motion: reduce) {
+			.image-carousel__track {
+				scroll-behavior: auto;
+			}
+		}
+	}
+</style>

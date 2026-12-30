@@ -11,6 +11,7 @@ interface Props {
 	layout?: 'constrained' | 'full-width' | 'fixed' | 'none';
 	priority?: boolean;
 	fit?: 'contain' | 'cover' | 'fill' | 'none' | 'scale-down';
+	tabindex?: number;
 }
 
 const {
@@ -22,6 +23,7 @@ const {
 	layout = 'constrained',
 	priority = false,
 	fit = 'cover',
+	tabindex,
 } = Astro.props;
 ---
 
@@ -35,4 +37,5 @@ const {
 	layout={layout}
 	priority={priority}
 	fit={fit}
+	tabindex={tabindex}
 />
