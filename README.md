@@ -20,7 +20,7 @@ A remote photo is an `http(s)` URL or a path that starts with `/_emdash/`. `Hero
 
 Blocks are Astro components at `varangian-theme/components/blocks/`. A page imports the block it renders, such as `varangian-theme/components/blocks/Hero.astro`.
 
-`ImageGallery` is a wrapping grid. `ImageCarousel` is a finite horizontal track: one main image and a peek of the next, with previous and next buttons. The track does not loop and does not autoplay.
+`ImageGallery` is a wrapping grid. `ImageCarousel` is a finite horizontal track: one main image and a peek of the next, with previous and next buttons. `title` and `summary` are optional. The track does not loop and does not autoplay.
 
 `ContactForm` posts to `/api/contact`. `SubscribeForm` posts to `/api/subscribe`. Those routes belong to the site. The `action` prop is another path.
 
