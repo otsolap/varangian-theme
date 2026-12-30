@@ -11,6 +11,7 @@ interface Props {
 	layout?: 'constrained' | 'full-width' | 'fixed' | 'none';
 	priority?: boolean;
 	fit?: 'contain' | 'cover' | 'fill' | 'none' | 'scale-down';
+	tabindex?: number;
 }
 
 const {
@@ -22,6 +23,7 @@ const {
 	layout = 'constrained',
 	priority = false,
 	fit = 'cover',
+	tabindex,
 } = Astro.props;
 
 const remote = src ? remoteImageSrc(src) : undefined;
@@ -38,6 +40,7 @@ const localImage = src && !remote ? resolveLocalImage(src) : undefined;
 		loading={priority ? 'eager' : 'lazy'}
 		decoding="async"
 		style={`object-fit: ${fit};`}
+		tabindex={tabindex}
 	/>
 )}
 {localImage && (
@@ -50,5 +53,6 @@ const localImage = src && !remote ? resolveLocalImage(src) : undefined;
 		layout={layout}
 		priority={priority}
 		fit={fit}
+		tabindex={tabindex}
 	/>
 )}

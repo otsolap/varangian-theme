@@ -77,7 +77,13 @@ const showHeader = showHeading || showControls;
 
 {show && (
 	<section
-		class:list={['image-carousel', { 'image-carousel--headed': showHeading }]}
+		class:list={[
+			'image-carousel',
+			{
+				'image-carousel--headed': showHeading,
+				'image-carousel--controls': showControls,
+			},
+		]}
 		id={id}
 		aria-labelledby={labelledBy}
 		aria-label={labelledBy ? undefined : regionLabel}
@@ -149,12 +155,7 @@ const showHeader = showHeading || showControls;
 		)}
 		{items.length > 0 && (
 			<div class="image-carousel__view">
-				<ul
-					class="image-carousel__track"
-					id={trackId}
-					tabindex="0"
-					data-carousel-track
-				>
+				<ul class="image-carousel__track" id={trackId} data-carousel-track>
 					{items.map((item) => (
 						<li class="image-carousel__slide">
 							<figure class="image-carousel__figure">
@@ -167,6 +168,7 @@ const showHeader = showHeading || showControls;
 										height={item.astro.height}
 										frame="carousel"
 										fit={item.astro.fit}
+										tabindex={0}
 									/>
 								) : (
 									<ContentImage
@@ -176,6 +178,7 @@ const showHeader = showHeading || showControls;
 										width={item.width}
 										height={item.height}
 										fit="contain"
+										tabindex={0}
 									/>
 								)}
 							</figure>
@@ -247,6 +250,18 @@ const showHeader = showHeading || showControls;
 		});
 	}
 
+	function revealSlide(track: HTMLElement, slide: HTMLElement) {
+		const trackBox = track.getBoundingClientRect();
+		const slideBox = slide.getBoundingClientRect();
+		if (
+			slideBox.left >= trackBox.left - 2 &&
+			slideBox.right <= trackBox.right + 2
+		) {
+			return;
+		}
+		scrollToSlide(track, slide);
+	}
+
 	function step(track: HTMLElement, slides: HTMLElement[], delta: number) {
 		const nextIndex = Math.min(
 			slides.length - 1,
@@ -286,6 +301,13 @@ const showHeader = showHeading || showControls;
 
 			track.addEventListener('scroll', sync, { passive: true });
 			window.addEventListener('resize', sync);
+
+			track.addEventListener('focusin', (event) => {
+				const target = event.target;
+				if (!(target instanceof HTMLElement)) return;
+				const slide = target.closest('.image-carousel__slide');
+				if (slide instanceof HTMLElement) revealSlide(track, slide);
+			});
 
 			root.addEventListener('keydown', (event) => {
 				if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
@@ -336,9 +358,14 @@ const showHeader = showHeading || showControls;
 			grid-row: 1;
 		}
 
-		.image-carousel--headed .image-carousel__view {
+		.image-carousel--headed .image-carousel__view,
+		.image-carousel--controls .image-carousel__view {
 			grid-row: 2;
 			margin-top: var(--spacing-single);
+		}
+
+		.image-carousel--headed.image-carousel--controls .image-carousel__view {
+			grid-row: 3;
 		}
 
 		.image-carousel__track {
@@ -390,15 +417,12 @@ const showHeader = showHeading || showControls;
 			gap: var(--spacing-single);
 			grid-column: 1;
 			grid-row: 1;
-			align-self: end;
 			justify-self: center;
-			z-index: 1;
-			margin-bottom: var(--spacing-single);
-			pointer-events: none;
 		}
 
 		.image-carousel--headed .image-carousel__controls {
 			grid-row: 2;
+			margin-top: var(--spacing-single);
 		}
 
 		.image-carousel__button {
@@ -413,7 +437,6 @@ const showHeader = showHeading || showControls;
 			background-color: var(--color-primary-dark);
 			color: var(--color-white);
 			cursor: pointer;
-			pointer-events: auto;
 		}
 
 		.image-carousel__button[aria-disabled='true'] {
@@ -427,7 +450,7 @@ const showHeader = showHeading || showControls;
 			height: 1.5rem;
 		}
 
-		.image-carousel__track:focus-visible {
+		.image-carousel__figure :global(.image-carousel__image:focus-visible) {
 			outline: 0.125rem solid var(--color-primary-dark);
 			outline-offset: -0.125rem;
 			box-shadow: inset 0 0 0 0.25rem var(--color-white);
@@ -448,17 +471,19 @@ const showHeader = showHeading || showControls;
 
 			.image-carousel--headed .image-carousel__controls {
 				grid-row: 1;
+				margin-top: 0;
 			}
 
 			.image-carousel__controls {
 				grid-column: 2;
 				grid-row: 1;
 				justify-self: end;
-				margin-bottom: 0;
-				pointer-events: auto;
 			}
 
-			.image-carousel__view {
+			.image-carousel__view,
+			.image-carousel--headed .image-carousel__view,
+			.image-carousel--controls .image-carousel__view,
+			.image-carousel--headed.image-carousel--controls .image-carousel__view {
 				grid-column: 1 / -1;
 				grid-row: 2;
 				margin-top: var(--spacing-single);
