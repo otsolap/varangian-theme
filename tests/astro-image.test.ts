@@ -38,6 +38,10 @@ const frames: Record<AstroImageFrame, { sizes: string; cap: number }> = {
 			'(width >= 1280px) 21rem, (width >= 768px) calc(50vw - 2.5rem), min(20rem, calc(100vw - 4rem))',
 		cap: 960,
 	},
+	carousel: {
+		sizes: 'min(84rem, calc(100vw - 6rem))',
+		cap: 1920,
+	},
 };
 
 test('each frame returns its sizes string and cap', () => {

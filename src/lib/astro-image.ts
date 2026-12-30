@@ -8,7 +8,8 @@ export type AstroImageFrame =
 	| 'post'
 	| 'page'
 	| 'image'
-	| 'gallery';
+	| 'gallery'
+	| 'carousel';
 
 const FRAMES: Record<AstroImageFrame, { sizes: string; cap: number }> = {
 	'hero-full': {
@@ -41,6 +42,10 @@ const FRAMES: Record<AstroImageFrame, { sizes: string; cap: number }> = {
 		sizes:
 			'(width >= 1280px) 21rem, (width >= 768px) calc(50vw - 2.5rem), min(20rem, calc(100vw - 4rem))',
 		cap: 960,
+	},
+	carousel: {
+		sizes: 'min(84rem, calc(100vw - 6rem))',
+		cap: 1920,
 	},
 };
 

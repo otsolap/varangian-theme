@@ -122,6 +122,9 @@ export const subscribeFormLabels = {
 
 export const imageLabels = {
 	closeLabel: 'Close',
+	previousLabel: 'Previous image',
+	nextLabel: 'Next image',
+	regionLabel: 'Images',
 };
 
 export const archiveLabels = {
