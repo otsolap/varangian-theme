@@ -356,7 +356,7 @@ const showHeader = showHeading || showControls;
 		}
 
 		.image-carousel__slide {
-			flex: 0 0 calc(100% - var(--spacing-triple));
+			flex: 0 0 calc((100% - 1rem) / 1.5);
 			min-width: 0;
 			scroll-snap-align: start;
 		}
@@ -462,6 +462,17 @@ const showHeader = showHeading || showControls;
 				grid-column: 1 / -1;
 				grid-row: 2;
 				margin-top: var(--spacing-single);
+			}
+
+			.image-carousel__slide {
+				flex-basis: calc((100% - 2rem) / 2.5);
+			}
+		}
+
+		/* Laptop styles */
+		@media (width >= 1024px) {
+			.image-carousel__slide {
+				flex-basis: calc((100% - 3rem) / 3.5);
 			}
 		}
 
