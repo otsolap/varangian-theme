@@ -2,6 +2,9 @@
 	"name": "varangian-theme",
 	"version": "0.0.27",
 	"packageManager": "pnpm@11.9.0",
+	"engines": {
+		"node": "^26.15.1"
+	},
 	"private": false,
 	"license": "MIT",
 	"type": "module",
@@ -40,7 +43,7 @@
 		"withastro"
 	],
 	"peerDependencies": {
-		"astro": "^7.3.0"
+		"astro": "7.5.5"
 	},
 	"dependencies": {
 		"@eslint/js": "10.0.1",

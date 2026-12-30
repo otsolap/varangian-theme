@@ -6,7 +6,7 @@ Shared Astro layout, blocks, and styles. Each site keeps its own pages, JSON, im
 
 The npm package name is `varangian-theme`. Sites depend on `latest`, which is the newest published version. `npm update varangian-theme` moves a site to that version.
 
-Work in this repo uses pnpm. A site keeps the package manager it already has.
+Work in this repo uses Node 26.15.1, the current LTS. `.nvmrc` names that version. `package.json` sets `engines.node` to `^26.15.1`. This repo also uses pnpm. A site keeps the package manager it already has.
 
 The package entry is an Astro integration. A site lists `varangianTheme()` in `integrations`.
 
