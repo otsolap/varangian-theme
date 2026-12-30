@@ -1,0 +1,386 @@
+---
+import AstroImage from '../AstroImage.astro';
+import ContentImage from '../ContentImage.astro';
+import { remoteImageSrc, resolveLocalImage } from '../../lib/images';
+import { imageLabels } from '../../lib/labels';
+
+interface BlockImage {
+	src: string;
+	alt: string;
+	width?: number;
+	height?: number;
+}
+
+interface Props {
+	id?: string;
+	title?: string;
+	images?: BlockImage[];
+	previousLabel?: string;
+	nextLabel?: string;
+	regionLabel?: string;
+}
+
+const {
+	id,
+	title,
+	images = [],
+	previousLabel = imageLabels.previousLabel,
+	nextLabel = imageLabels.nextLabel,
+	regionLabel = imageLabels.regionLabel,
+} = Astro.props;
+
+const items = images.flatMap((image) => {
+	if (!image.src) return [];
+	const remote = remoteImageSrc(image.src);
+	if (remote) {
+		const givenWidth = image.width && image.width > 0 ? image.width : undefined;
+		const givenHeight =
+			image.height && image.height > 0 ? image.height : undefined;
+		const width = givenWidth ?? 1920;
+		const height = givenHeight ?? Math.round((width * 2) / 3);
+		const fit = !givenWidth || !givenHeight ? ('inside' as const) : undefined;
+		return [
+			{
+				src: image.src,
+				alt: image.alt ?? '',
+				width,
+				height,
+				astro: { width, height, fit },
+			},
+		];
+	}
+	const localImage = resolveLocalImage(image.src);
+	if (!localImage) return [];
+	return [
+		{
+			src: image.src,
+			alt: image.alt ?? '',
+			width: image.width ?? localImage.width,
+			height: image.height ?? localImage.height,
+			astro: undefined,
+		},
+	];
+});
+
+const show = Boolean(title || items.length);
+const Root = title ? 'section' : 'div';
+const carouselId = id ?? `image-carousel-${crypto.randomUUID()}`;
+const titleId = title ? `${carouselId}-title` : undefined;
+const trackId = `${carouselId}-track`;
+const showControls = items.length > 1;
+---
+
+{show && (
+	<Root
+		class="image-carousel"
+		id={id}
+		role={title ? undefined : 'region'}
+		aria-labelledby={titleId}
+		aria-label={title ? undefined : regionLabel}
+		data-image-carousel
+	>
+		{title && (
+			<h2 class="image-carousel__title" id={titleId}>
+				{title}
+			</h2>
+		)}
+		{items.length > 0 && (
+			<ul
+				class="image-carousel__track"
+				id={trackId}
+				tabindex="0"
+				data-carousel-track
+			>
+				{items.map((item) => (
+					<li class="image-carousel__slide">
+						<figure class="image-carousel__figure">
+							{item.astro ? (
+								<AstroImage
+									class="image-carousel__image"
+									src={item.src}
+									alt={item.alt}
+									width={item.astro.width}
+									height={item.astro.height}
+									frame="carousel"
+									fit={item.astro.fit}
+								/>
+							) : (
+								<ContentImage
+									class="image-carousel__image"
+									src={item.src}
+									alt={item.alt}
+									width={item.width}
+									height={item.height}
+									fit="contain"
+								/>
+							)}
+						</figure>
+					</li>
+				))}
+			</ul>
+		)}
+		{showControls && (
+			<div class="image-carousel__controls">
+				<button
+					class="image-carousel__button"
+					type="button"
+					data-carousel-prev
+					aria-label={previousLabel}
+					aria-controls={trackId}
+					aria-disabled="true"
+				>
+					<svg
+						class="image-carousel__icon"
+						viewBox="0 0 24 24"
+						width="1.5rem"
+						height="1.5rem"
+						aria-hidden="true"
+					>
+						<path
+							fill="currentColor"
+							d="M15.41,16.58L10.83,12L15.41,7.41L14,6L8,12L14,18L15.41,16.58Z"
+						></path>
+					</svg>
+				</button>
+				<button
+					class="image-carousel__button"
+					type="button"
+					data-carousel-next
+					aria-label={nextLabel}
+					aria-controls={trackId}
+					aria-disabled="true"
+				>
+					<svg
+						class="image-carousel__icon"
+						viewBox="0 0 24 24"
+						width="1.5rem"
+						height="1.5rem"
+						aria-hidden="true"
+					>
+						<path
+							fill="currentColor"
+							d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"
+						></path>
+					</svg>
+				</button>
+			</div>
+		)}
+	</Root>
+)}
+
+<script>
+	function prefersReducedMotion() {
+		return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	}
+
+	function slidesOf(track: HTMLElement) {
+		return [...track.querySelectorAll<HTMLElement>('.image-carousel__slide')];
+	}
+
+	function isAriaDisabled(button: HTMLButtonElement | null) {
+		return button?.getAttribute('aria-disabled') === 'true';
+	}
+
+	function setAriaDisabled(
+		button: HTMLButtonElement | null,
+		disabled: boolean,
+	) {
+		if (button) button.setAttribute('aria-disabled', String(disabled));
+	}
+
+	function nearestIndex(track: HTMLElement, slides: HTMLElement[]) {
+		const trackLeft = track.getBoundingClientRect().left;
+		let index = 0;
+		let best = Number.POSITIVE_INFINITY;
+		slides.forEach((slide, slideIndex) => {
+			const distance = Math.abs(slide.getBoundingClientRect().left - trackLeft);
+			if (distance < best) {
+				best = distance;
+				index = slideIndex;
+			}
+		});
+		return index;
+	}
+
+	function updateButtons(
+		track: HTMLElement,
+		prev: HTMLButtonElement | null,
+		next: HTMLButtonElement | null,
+	) {
+		const slides = slidesOf(track);
+		const trackBox = track.getBoundingClientRect();
+		const first = slides[0]?.getBoundingClientRect();
+		const last = slides[slides.length - 1]?.getBoundingClientRect();
+		const atStart = !first || first.left >= trackBox.left - 2;
+		const atEnd = !last || last.right <= trackBox.right + 2;
+		setAriaDisabled(prev, atStart);
+		setAriaDisabled(next, atEnd);
+	}
+
+	function scrollToSlide(track: HTMLElement, slide: HTMLElement) {
+		const left =
+			slide.getBoundingClientRect().left -
+			track.getBoundingClientRect().left +
+			track.scrollLeft;
+		track.scrollTo({
+			left,
+			behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+		});
+	}
+
+	function step(track: HTMLElement, slides: HTMLElement[], delta: number) {
+		const nextIndex = Math.min(
+			slides.length - 1,
+			Math.max(0, nearestIndex(track, slides) + delta),
+		);
+		const slide = slides[nextIndex];
+		if (slide) scrollToSlide(track, slide);
+	}
+
+	function initImageCarousels() {
+		document.querySelectorAll('[data-image-carousel]').forEach((root) => {
+			if (!(root instanceof HTMLElement)) return;
+			if (root.dataset.carouselReady === 'true') return;
+
+			const track = root.querySelector('[data-carousel-track]');
+			if (!(track instanceof HTMLElement)) return;
+			root.dataset.carouselReady = 'true';
+
+			const slides = slidesOf(track);
+			const prev = root.querySelector('[data-carousel-prev]');
+			const next = root.querySelector('[data-carousel-next]');
+			const prevButton = prev instanceof HTMLButtonElement ? prev : null;
+			const nextButton = next instanceof HTMLButtonElement ? next : null;
+
+			const sync = () => updateButtons(track, prevButton, nextButton);
+			sync();
+
+			prevButton?.addEventListener('click', () => {
+				if (isAriaDisabled(prevButton)) return;
+				step(track, slides, -1);
+			});
+			nextButton?.addEventListener('click', () => {
+				if (isAriaDisabled(nextButton)) return;
+				step(track, slides, 1);
+			});
+
+			track.addEventListener('scroll', sync, { passive: true });
+			window.addEventListener('resize', sync);
+
+			root.addEventListener('keydown', (event) => {
+				if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+				if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
+					return;
+				}
+				event.preventDefault();
+				step(track, slides, event.key === 'ArrowRight' ? 1 : -1);
+			});
+		});
+	}
+
+	initImageCarousels();
+</script>
+
+<style>
+	@layer varangian {
+		.image-carousel {
+			position: relative;
+		}
+
+		.image-carousel__title {
+			width: 100%;
+			text-align: center;
+			font-size: var(--heading-section-title-large-size);
+			line-height: var(--heading-section-title-large-line-height);
+		}
+
+		.image-carousel__track {
+			display: flex;
+			flex-direction: row;
+			gap: var(--spacing-single);
+			width: 100%;
+			margin: 0;
+			padding: 0;
+			overflow-x: auto;
+			overscroll-behavior-x: contain;
+			scroll-snap-type: x mandatory;
+			scroll-behavior: smooth;
+			list-style: none;
+		}
+
+		.image-carousel__slide {
+			flex: 0 0 calc(100% - var(--spacing-triple));
+			min-width: 0;
+			scroll-snap-align: start;
+		}
+
+		.image-carousel__slide:only-child {
+			flex-basis: 100%;
+		}
+
+		.image-carousel__figure {
+			margin: 0;
+			width: 100%;
+		}
+
+		.image-carousel__figure :global(picture) {
+			display: block;
+			width: 100%;
+		}
+
+		.image-carousel__figure :global(.image-carousel__image) {
+			display: block;
+			width: 100%;
+			height: auto;
+			object-fit: contain;
+			object-position: center;
+		}
+
+		.image-carousel__controls {
+			display: flex;
+			justify-content: center;
+			gap: var(--spacing-single);
+			margin-top: var(--spacing-single);
+		}
+
+		.image-carousel__button {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			width: 2.75rem;
+			height: 2.75rem;
+			padding: 0;
+			border: 0.0625rem solid var(--color-white);
+			border-radius: 50%;
+			background-color: var(--color-primary-dark);
+			color: var(--color-white);
+			cursor: pointer;
+		}
+
+		.image-carousel__button[aria-disabled='true'] {
+			opacity: 0.4;
+			cursor: default;
+		}
+
+		.image-carousel__icon {
+			width: 1.5rem;
+			height: 1.5rem;
+		}
+
+		.image-carousel__track:focus-visible {
+			outline: 0.125rem solid var(--color-secondary-semidark);
+			outline-offset: -0.125rem;
+		}
+
+		.image-carousel__button:focus-visible {
+			outline: 0.125rem solid var(--color-secondary-semidark);
+			outline-offset: 0.125rem;
+		}
+
+		@media (prefers-reduced-motion: reduce) {
+			.image-carousel__track {
+				scroll-behavior: auto;
+			}
+		}
+	}
+</style>
