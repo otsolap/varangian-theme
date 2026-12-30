@@ -1,7 +1,10 @@
 {
 	"name": "varangian-theme",
-	"version": "0.0.27",
+	"version": "0.0.28",
 	"packageManager": "pnpm@11.9.0",
+	"engines": {
+		"node": "^26.15.1"
+	},
 	"private": false,
 	"license": "MIT",
 	"type": "module",
@@ -40,17 +43,17 @@
 		"withastro"
 	],
 	"peerDependencies": {
-		"astro": "^7.3.0"
+		"astro": "7.5.5"
 	},
 	"dependencies": {
 		"@eslint/js": "10.0.1",
-		"eslint": "10.15.0",
-		"eslint-config-prettier": "10.1.8",
-		"eslint-plugin-astro": "3.2.1",
-		"prettier": "3.10.1",
+		"eslint": "10.17.0",
+		"eslint-config-prettier": "10.2.0",
+		"eslint-plugin-astro": "3.2.3",
+		"prettier": "3.10.3",
 		"prettier-plugin-astro": "1.1.2",
 		"typescript": "6.0.3",
-		"typescript-eslint": "8.73.0"
+		"typescript-eslint": "8.79.0"
 	},
 	"devDependencies": {
 		"vitest": "5.1.2"

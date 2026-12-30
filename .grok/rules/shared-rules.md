@@ -6,6 +6,7 @@ These rules apply when a site installs varangian-theme.
 
 - When you work in a site, do not edit files in `node_modules/varangian-theme`. Change the site, or change the theme repo and release it.
 - Use the theme blocks and layouts. Do not copy them into the site.
+- Use Node 26 LTS. The theme package sets `engines.node` to `^26.15.1`.
 
 ## Git
 

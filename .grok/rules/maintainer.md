@@ -18,6 +18,10 @@ All three commands must exit 0. If one fails, fix the cause and run all three ag
 
 The commit message is one line of text. Show that line and the `git commit` command. The developer runs the command.
 
+# Node
+
+This repo uses Node 26.15.1, the current LTS. `.nvmrc` names that version. `package.json` sets `engines.node` to `^26.15.1`.
+
 # Package manager
 
 This repo uses pnpm 11.9.0. `package.json` sets that version in `packageManager`.
