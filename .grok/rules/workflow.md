@@ -11,7 +11,7 @@ These commands are for this repo. A site keeps its own package manager.
 Prettier and ESLint own formatting. Do not restate their rules.
 
 - Astro uses ESM (`import` and `export`). A published Astro package sets `"type": "module"`. This package does that.
-- Source imports omit the file extension. Test imports do the same. Vitest resolves them.
+- TypeScript source and test imports omit the file extension, except `tests/integration.test.ts`, which imports `../integration.mjs`. Astro component imports keep `.astro`. CSS imports keep `.css`. `eslint.config.js` and `prettier.config.mjs` import local files with `.js`. Vitest resolves TypeScript imports without an extension.
 
 # Workflow
 
