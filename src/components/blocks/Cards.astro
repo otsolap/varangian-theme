@@ -32,7 +32,7 @@ const items = cards.map((item) => ({
 ---
 
 <section class="cards" id={id}>
-	{title && (
+	{(title || description) && (
 		<header class="cards__header">
 			{title && <h2 class="cards__title">{title}</h2>}
 			{description && <p class="cards__subtitle">{description}</p>}

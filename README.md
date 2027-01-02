@@ -101,7 +101,7 @@ The header uses this panel below `768px`. The bar shows the title and a Menu but
 
 Theme CSS is in `@layer varangian`. A site rule outside that layer overrides the matching theme rule. An `is:global` style reaches elements inside a theme component. A scoped style stays on the site component that owns it.
 
-A site rule with no media query applies at every width. It also covers the theme's tablet and desktop values for that property. A rule inside one media query applies only at that width. The theme widths are `520px`, `640px`, `768px`, `1024px`, and `1280px`.
+A site rule with no media query applies at every width. It also covers the theme's tablet and desktop values for that property. A rule inside one media query applies only at that width. The theme widths are `768px`, `1024px`, and `1280px`.
 
 ## Fonts
 
@@ -135,7 +135,7 @@ export default {
 
 The package keeps tests in `tests/`. They use Vitest in Node. `pnpm test` runs them.
 
-The tests cover path matching, image width steps, image lookup, labels, the consent cookie, and the integration hook. They do not render components.
+The tests cover path matching, image width steps, image lookup, labels, the consent cookie, `analyticsTag` and GA4, GTM, and Matomo loading, and the integration hook. They do not render components.
 
 ## Rights
 
